@@ -1,0 +1,4902 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#fbfaf6">
+    <title>寄生虫学刷题</title>
+    <style>
+:root {
+  color-scheme: light;
+  --bg: #fbfaf6;
+  --ink: #1f2933;
+  --muted: #697386;
+  --line: #dfd9cb;
+  --panel: #ffffff;
+  --panel-soft: #f3f7f1;
+  --accent: #1f7a68;
+  --accent-strong: #12594d;
+  --accent-soft: #ddefe8;
+  --warn: #bf5b2c;
+  --danger: #be3b45;
+  --success: #27764a;
+  --shadow: 0 18px 45px rgba(31, 41, 51, 0.12);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "Noto Sans CJK SC",
+    sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--bg);
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+  color: var(--ink);
+  background:
+    linear-gradient(160deg, rgba(31, 122, 104, 0.12), transparent 34rem),
+    linear-gradient(24deg, rgba(191, 91, 44, 0.1), transparent 36rem), var(--bg);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell {
+  width: min(100%, 760px);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(22px, env(safe-area-inset-bottom));
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 2px 16px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--accent-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: 2.35rem;
+  line-height: 1.02;
+  letter-spacing: 0;
+}
+
+.workspace {
+  display: grid;
+  gap: 14px;
+}
+
+.subject-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid rgba(31, 41, 51, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 10px 30px rgba(31, 41, 51, 0.06);
+}
+
+.subject-switcher,
+.chapter-switcher {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.subject-switcher select,
+.chapter-switcher select,
+.text-input {
+  min-width: 0;
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 12px;
+  color: var(--ink);
+  background: #ffffff;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stat-card {
+  min-width: 0;
+  padding: 12px 10px;
+  border: 1px solid rgba(31, 41, 51, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.78);
+  box-shadow: 0 10px 30px rgba(31, 41, 51, 0.06);
+}
+
+.stat-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.stat-card strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.toolbar,
+.bottom-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toolbar {
+  justify-content: space-between;
+}
+
+.mode-tabs {
+  display: inline-grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  width: min(100%, 390px);
+  padding: 4px;
+  border: 1px solid rgba(31, 41, 51, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.mode-tab,
+.ghost-button,
+.primary-button,
+.secondary-button,
+.icon-button {
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.mode-tab {
+  min-height: 38px;
+  color: var(--muted);
+  background: transparent;
+  font-weight: 700;
+}
+
+.mode-tab.is-active {
+  color: #ffffff;
+  background: var(--accent);
+}
+
+.ghost-button,
+.secondary-button {
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.84);
+  font-weight: 700;
+}
+
+.primary-button {
+  min-height: 50px;
+  padding: 0 20px;
+  color: #ffffff;
+  background: var(--accent);
+  font-weight: 800;
+  box-shadow: 0 12px 26px rgba(31, 122, 104, 0.24);
+}
+
+.submit-button {
+  width: 100%;
+  margin-top: 14px;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(31, 41, 51, 0.08);
+}
+
+.icon-button span {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.answer-card-dialog {
+  width: min(calc(100vw - 28px), 720px);
+  border: 0;
+  border-radius: 8px;
+  padding: 0;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.answer-card-dialog::backdrop {
+  background: rgba(22, 28, 36, 0.42);
+}
+
+.answer-card-dialog form {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.answer-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+  gap: 8px;
+  max-height: min(62vh, 520px);
+  overflow: auto;
+}
+
+.answer-card-item {
+  min-width: 0;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: #ffffff;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.answer-card-item.is-current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(31, 122, 104, 0.14);
+}
+
+.answer-card-item.is-correct {
+  border-color: rgba(39, 118, 74, 0.7);
+  color: #17603a;
+  background: #e9f6ec;
+}
+
+.answer-card-item.is-wrong {
+  border-color: rgba(190, 59, 69, 0.68);
+  color: #9d2f2f;
+  background: #fbebed;
+}
+
+.question-panel {
+  padding: 18px;
+  border: 1px solid rgba(31, 41, 51, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow);
+  touch-action: pan-y;
+}
+
+.question-meta,
+.answer-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.question-meta span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.progress-track {
+  height: 8px;
+  margin: 12px 0 18px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #ebe6da;
+}
+
+.progress-bar {
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), #83a93f);
+  transition: width 180ms ease;
+}
+
+#questionText {
+  margin: 0;
+  font-size: 1.32rem;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+.question-heading {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.jump-control {
+  display: grid;
+  gap: 8px;
+  margin: -4px 0 18px;
+}
+
+.jump-control input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.options {
+  display: grid;
+  gap: 10px;
+}
+
+.option-button {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  background: #ffffff;
+  text-align: left;
+}
+
+.option-button:disabled {
+  opacity: 1;
+}
+
+.option-key {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: #eef2f5;
+  font-weight: 800;
+}
+
+.option-text {
+  min-width: 0;
+  padding-top: 4px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.blank-question-text {
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.blank-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  min-height: 34px;
+  margin: 0 4px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--accent);
+  background: #fffdf8;
+  font: inherit;
+  font-weight: 900;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+
+.blank-choice.is-active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(31, 122, 104, 0.14);
+}
+
+.blank-choice.is-correct {
+  border-color: rgba(36, 128, 82, 0.42);
+  color: #17603a;
+  background: rgba(214, 245, 226, 0.9);
+}
+
+.blank-choice.is-wrong {
+  border-color: rgba(185, 65, 65, 0.42);
+  color: #9d2f2f;
+  background: rgba(255, 226, 222, 0.92);
+}
+
+.option-button.is-selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.option-button.is-correct {
+  border-color: rgba(39, 118, 74, 0.7);
+  background: #e9f6ec;
+}
+
+.option-button.is-wrong {
+  border-color: rgba(190, 59, 69, 0.68);
+  background: #fbebed;
+}
+
+.option-button.is-correct .option-key {
+  color: #ffffff;
+  background: var(--success);
+}
+
+.option-button.is-wrong .option-key {
+  color: #ffffff;
+  background: var(--danger);
+}
+
+.answer-panel {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--panel-soft);
+}
+
+.answer-panel p {
+  margin: 8px 0 0;
+  color: #334155;
+  line-height: 1.55;
+}
+
+.bottom-actions {
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 8px;
+  border: 1px solid rgba(31, 41, 51, 0.08);
+  border-radius: 8px;
+  background: rgba(251, 250, 246, 0.9);
+}
+
+.bottom-actions button {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.settings-dialog {
+  width: min(calc(100vw - 28px), 520px);
+  border: 0;
+  border-radius: 8px;
+  padding: 0;
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.settings-dialog::backdrop {
+  background: rgba(22, 28, 36, 0.42);
+}
+
+.settings-dialog form {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dialog-header h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.file-picker {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: #faf8f0;
+  font-weight: 700;
+}
+
+.settings-field {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.file-picker input {
+  width: 100%;
+}
+
+.dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (max-width: 420px) {
+  .app-shell {
+    padding-inline: 12px;
+  }
+
+  h1 {
+    font-size: 2rem;
+  }
+
+  .question-panel {
+    padding: 15px;
+  }
+
+  .toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .subject-row {
+    grid-template-columns: 1fr;
+  }
+
+  .mode-tabs {
+    width: 100%;
+  }
+
+  .ghost-button {
+    width: 100%;
+  }
+
+  .bottom-actions {
+    gap: 6px;
+  }
+
+  .secondary-button,
+  .primary-button {
+    padding-inline: 10px;
+  }
+
+  .dialog-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+    </style>
+  <style type="text/css">@font-face {
+  font-family: "xm-iconfont";
+  src: url('//at.alicdn.com/t/font_792691_ptvyboo0bno.eot?t=1574048839056');
+  /* IE9 */
+  src: url('//at.alicdn.com/t/font_792691_ptvyboo0bno.eot?t=1574048839056#iefix') format('embedded-opentype'), /* IE6-IE8 */ url('data:application/x-font-woff2;charset=utf-8;base64,d09GMgABAAAAAAksAAsAAAAAEYAAAAjeAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHEIGVgCEUgqTXI8lATYCJAM0CxwABCAFhG0HgTwbZQ4jEbaCkVIj+4sD3sS6BFAp9ka91ulVG4leTC/+h+3V+zyRYCTyREKkcZ+D5/u137lPdveLGJBMunoiNPOQPBMq0/FQtEKIkMRDZng69d+hOiQumAr7bJdBOEzMTU77s78mhbI58aCg7ebCs4LBTgCk+cD/4ZqWUHebipp7al3tyKOjwCV/hVyw9PdzaktxI7IMQs26/1N8gV4DI0bVut3UhCaflGGgwM3oTXg1IfRMbCsmrEnriJVeYM2eXHII4KdMMzL4OoACHgZBCTasITcReDUBE8kWPLMTCGoQaDV+eKpUPQI49r8vP6BTPIDCaiBSml3oOQX0voNPebv/u2P0AUfP1w0s5EADzYBZsNdByylo2eVq/NtRdgFpovQR5x2CIwmIZeik6/u0T/m/A7RJP00sCmmyksj/kwc+LC5BFBqDEMDDjwPiANDB9MpJTXwHmsO3YyBwWDA4OFwwJLRcRgAOBUYMDg0mHRwGTAYozsV0AgWYruDwwExDHfzwKWf4OurQ9jzQDtoF+wpistfBfluQ5bQiiJa4ZQoKhShLiMayBbyg05AIkYBoIBJEEApQy/FwYv4HchADIUBXl61dW6mpwIgyp7p8PrHddieSjhY9oqTxyPB/FGNYDklpfYh8VtaoqSgb0bKoGB17CuVUp9Ll2nS2UpNGMSw9hyirA7C6+QLyByIQS0sSSmxvArC5odZmYZMxZSiBR5OkQl0uiufxMH5eL8t3u0d4XKyuq6EMdcpNe2+oXA8p9yPa+4T1PM7+A54tc7tpl2vcAHAftnhZj2chy1CyaCRFsyMqQ5nkNnskEt2yxxZinPsOZjFm4+XWvKqLkfCGS1k4MNP82isxSMf7ZsGYvQVCNAeSSVtzWCxRdXGxyZlA2CvCEevuO7y9M2z2NWH8icydzq/qAJSp1lGvDWFp6Nw3xChJowPD+76nU+upQk6Kw9jI0Rgym9Ct8VlxMI3CSIaDCZja5tDYt0/EYra4tn0Kp3v8Rdezk8svcy1mKhoSvNcZz3LKlUe777Gmval0s7bzAc0k13LGk896V9DuvNn34N0ebKgItkQgOomuJtgQPChNI4cwa7CEWCvfk5QjJFlem6i3SfVShWi5LTFRG+JwdCNpSqbpRFwrtb1TbcRkJi/AbJJQOmfCdnswLNGVM7qqSRO1zO0Q0j5Vr3cYQ07HB0MX6KoIZhx+D9Djs2C5bXtVwvbgJHtSCIL7hjFJme4sZDdS5IlJdKUO1Qt8opn0trBafz3AX933kmCRgyMEWGZjMAkRKhwmIHJGR4ruwFCdWKYzrap2R/mvd2UKajzRAZu88pGAD90Y+02kTFCKrBSXwGGJ3wRcPCdIppTxSmHOfESRwIli0S5J/8AYDCxTGh4XZua4xvfvGx320rDK2qA8g5FlS7pWNLx71+BwgA/KZ5I0aeKmNeCNoNPl8qNHu8uHHzqaKc86fHi4vPuRI4ny+I/vjxw+clh4HXVCFvVnVFx07EHZwVhSRliTTMWSEi0h6YuS6DxCRmiin0B3L4ry6cvR0ijYexFdBL3wGQM0YOrUAZCBkLOBBtQ+xdk7omfgUv+u++admyUeXduyxLM+r/+49rPfhgEZor6GymToNYksNsZyC7ntwAH0928UpgMpxpF0ydNlsMMBw7QsxTCmu0Hf3F+/+vb99Yumhb+e9R0LBNm+4O+hu7lQ5bGjI9j5G88qQ5SLFyuEC7cwd25xoYo2j4eA4bhpM7TZhPtmc+uhVEVSMYXLWh0bfjI8dvUpvDUocPZmU4kwwOfc83wB5wPehrpD3waApbwW+fgRrZXcxw+mB/3woZT+8JFMYwRMIy2k/18qhqcKpjYeYSnIACaUoRDu0e3kQFh98R5fiI8oJqwwGZSJDSbehLzZs7zIeWTQ4UGOIs2c4j2/Q/tn7n7j9juO33On6WhURCT/wO6Y3QdmWFY0Ef6JUeGRggO7ZbtaZlh5RYKWXbLPBLc3l/5h4A0mu3ZXTZ+u6t6VHMAzZhxak50T+24NnRuaOmehRkXlqVR5lIpuwezUUDUdCuJysv8Z/0/8uNE1s7jIJIubFWnI/x7g4nAZx79yYpFoAOU3a9iwT1O/GxUxPY0ljVPv9EukI3qNrl/So2YfzasqHCroNjS0+w0tlPlsYfC6v/01ixquizJH1Kd/VK+OS3iS3rTJWmqsMPdU3B3oFyC9RSumWE/0gG36IjTysfH51IJ/5oOgNYu6p4yb5Fdufhr/Kjtu0oSyYP/WJQrz35aNFnMhtFcwb55NlNnH8Wdu1b+XZA9zqlZrhdPo/V3uBhiUlQ66h0LhbAmFYIncdFOpVMh6Fl7peqy5Z2ZdQBITO2x1Asj1dRFjIBMC3hbuUh8Ooc4W03EjAdo8UL/t0oUfyU8630bmMcw/vqDNAsC9BQD4OqCgH+ljy0UhJB8AAJA+8EmArxk5gnRLik90AElf8rBm+IMvBTWnucb3+0o0ARk+r0ZBv8sU01nnSmP45/H8Dp8C8X+iE9e+ZvXymK/sQJ5/DuqhYKebPnKmPqLYuDcIMWS2/Rjxp2s8Do821LVn6A/xMK1RKvBLK5gyDsZ5uQ6bYusmx2yqLFe4lECHDPcFhojmckuAbnCI6Cn308RI6AAJdtCICQLQyBHKhSgX5YowN6BBPIEB8VxuSfNncpAuutzPnCSiDHDEo+DsKQBPoJi4MpRktepIs2zjO5h84IEMM3ffECKSZU1ZHxfewEI4h494MuuUNNOBjuw18QKHAzEXaAcylS3m3baq9MpnKenYmfEUgCdbXTHEtTVKsvruNGv9/DuYfOAhcuKu9TeEiA9nNJTUDOUbbVkn3sv2eDJrEnVrpvcHOjJeqRsOcpYYLuxoBzKVtCOm3ZaKbtJcurw+e/zN6c7Pd6r4gqUo0WLEiiOueOITvwQkKCEJM9nO3F60y5HkqLhdqUyXZtK3lqwReQ+G40O92UhOt0x/KmKM+u7LTPMzoEBOCYtiUPfSjODiuFXjSDm2idzAoc4Tj9bs2eJYDOU7HQA=') format('woff2'), url('//at.alicdn.com/t/font_792691_ptvyboo0bno.woff?t=1574048839056') format('woff'), url('//at.alicdn.com/t/font_792691_ptvyboo0bno.ttf?t=1574048839056') format('truetype'), /* chrome, firefox, opera, Safari, Android, iOS 4.2+ */ url('//at.alicdn.com/t/font_792691_ptvyboo0bno.svg?t=1574048839056#iconfont') format('svg');
+  /* iOS 4.1- */
+}
+.xm-iconfont {
+  font-family: "xm-iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.xm-icon-quanxuan:before {
+  content: "\e62c";
+}
+.xm-icon-caidan:before {
+  content: "\e610";
+}
+.xm-icon-fanxuan:before {
+  content: "\e837";
+}
+.xm-icon-pifu:before {
+  content: "\e668";
+}
+.xm-icon-qingkong:before {
+  content: "\e63e";
+}
+.xm-icon-sousuo:before {
+  content: "\e600";
+}
+.xm-icon-danx:before {
+  content: "\e62b";
+}
+.xm-icon-duox:before {
+  content: "\e613";
+}
+.xm-icon-close:before {
+  content: "\e601";
+}
+.xm-icon-expand:before {
+  content: "\e641";
+}
+.xm-icon-banxuan:before {
+  content: "\e60d";
+}
+</style><style type="text/css">@-webkit-keyframes xm-upbit {
+  from {
+    -webkit-transform: translate3d(0, 30px, 0);
+    opacity: 0.3;
+  }
+  to {
+    -webkit-transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+@keyframes xm-upbit {
+  from {
+    transform: translate3d(0, 30px, 0);
+    opacity: 0.3;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+@-webkit-keyframes loader {
+  0% {
+    -webkit-transform: rotate(0deg);
+    transform: rotate(0deg);
+  }
+  100% {
+    -webkit-transform: rotate(360deg);
+    transform: rotate(360deg);
+  }
+}
+@keyframes loader {
+  0% {
+    -webkit-transform: rotate(0deg);
+    transform: rotate(0deg);
+  }
+  100% {
+    -webkit-transform: rotate(360deg);
+    transform: rotate(360deg);
+  }
+}
+xm-select {
+  background-color: #FFF;
+  position: relative;
+  border: 1px solid #E6E6E6;
+  border-radius: 2px;
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  outline: none;
+}
+xm-select * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-size: 14px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  user-select: none;
+  -ms-user-select: none;
+  -moz-user-select: none;
+  -webkit-user-select: none;
+}
+xm-select:hover,
+xm-select:focus {
+  border-color: #C0C4CC;
+}
+xm-select > .xm-tips {
+  color: #999999;
+  padding: 0 10px;
+  position: absolute;
+  display: flex;
+  height: 100%;
+  align-items: center;
+}
+xm-select > .xm-icon {
+  display: inline-block;
+  overflow: hidden;
+  position: absolute;
+  width: 0;
+  height: 0;
+  right: 10px;
+  top: 50%;
+  margin-top: -3px;
+  cursor: pointer;
+  border: 6px dashed transparent;
+  border-top-color: #C2C2C2;
+  border-top-style: solid;
+  transition: all 0.3s;
+  -webkit-transition: all 0.3s;
+}
+xm-select > .xm-icon-expand {
+  margin-top: -9px;
+  transform: rotate(180deg);
+}
+xm-select > .xm-label.single-row {
+  position: absolute;
+  top: 0;
+  bottom: 0px;
+  left: 0px;
+  right: 30px;
+  overflow: auto hidden;
+}
+xm-select > .xm-label.single-row .scroll {
+  overflow-y: hidden;
+}
+xm-select > .xm-label.single-row .label-content {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+xm-select > .xm-label.auto-row .label-content {
+  flex-wrap: wrap;
+  padding-right: 30px !important;
+}
+xm-select > .xm-label.auto-row .xm-label-block > span {
+  white-space: unset;
+  height: 100%;
+}
+xm-select > .xm-label .scroll .label-content {
+  display: flex;
+  padding: 3px 10px;
+}
+xm-select > .xm-label .xm-label-block {
+  display: flex;
+  position: relative;
+  padding: 0px 5px;
+  margin: 2px 5px 2px 0;
+  border-radius: 3px;
+  align-items: baseline;
+  color: #FFF;
+}
+xm-select > .xm-label .xm-label-block > span {
+  display: flex;
+  color: #FFF;
+  white-space: nowrap;
+}
+xm-select > .xm-label .xm-label-block > i {
+  color: #FFF;
+  margin-left: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+}
+xm-select > .xm-label .xm-label-block.disabled {
+  background-color: #C2C2C2 !important;
+  cursor: no-drop !important;
+}
+xm-select > .xm-label .xm-label-block.disabled > i {
+  cursor: no-drop !important;
+}
+xm-select > .xm-body {
+  position: absolute;
+  left: 0;
+  top: 42px;
+  padding: 5px 0;
+  z-index: 999;
+  width: 100%;
+  min-width: fit-content;
+  border: 1px solid #E6E6E6;
+  background-color: #fff;
+  border-radius: 2px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+  animation-name: xm-upbit;
+  animation-duration: 0.3s;
+  animation-fill-mode: both;
+}
+xm-select > .xm-body .scroll-body {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+xm-select > .xm-body .scroll-body::-webkit-scrollbar {
+  width: 8px;
+}
+xm-select > .xm-body .scroll-body::-webkit-scrollbar-track {
+  -webkit-border-radius: 2em;
+  -moz-border-radius: 2em;
+  -ms-border-radius: 2em;
+  border-radius: 2em;
+  background-color: #FFF;
+}
+xm-select > .xm-body .scroll-body::-webkit-scrollbar-thumb {
+  -webkit-border-radius: 2em;
+  -moz-border-radius: 2em;
+  -ms-border-radius: 2em;
+  border-radius: 2em;
+  background-color: #C2C2C2;
+}
+xm-select > .xm-body.up {
+  top: auto;
+  bottom: 42px;
+}
+xm-select > .xm-body.relative {
+  position: relative;
+  display: block !important;
+  top: 0;
+  box-shadow: none;
+  border: none;
+  animation-name: none;
+  animation-duration: 0;
+  min-width: 100%;
+}
+xm-select > .xm-body .xm-group {
+  cursor: default;
+}
+xm-select > .xm-body .xm-group-item {
+  display: inline-block;
+  cursor: pointer;
+  padding: 0 10px;
+  color: #999;
+  font-size: 12px;
+}
+xm-select > .xm-body .xm-option {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 0 10px;
+  cursor: pointer;
+}
+xm-select > .xm-body .xm-option-icon {
+  color: transparent;
+  display: flex;
+  border: 1px solid #E6E6E6;
+  border-radius: 3px;
+  justify-content: center;
+  align-items: center;
+}
+xm-select > .xm-body .xm-option-icon.xm-custom-icon {
+  color: unset;
+  border: unset;
+}
+xm-select > .xm-body .xm-option-icon-hidden {
+  margin-right: -10px;
+}
+xm-select > .xm-body .xm-option-icon.xm-icon-danx {
+  border-radius: 100%;
+}
+xm-select > .xm-body .xm-option-content {
+  display: flex;
+  position: relative;
+  padding-left: 15px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  ;
+  width: calc(100% - 20px);
+}
+xm-select > .xm-body .xm-option.hide-icon .xm-option-content {
+  padding-left: 0;
+}
+xm-select > .xm-body .xm-option.selected.hide-icon .xm-option-content {
+  color: #FFF !important;
+}
+xm-select > .xm-body .xm-option .loader {
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 6px;
+  color: #C2C2C2;
+}
+xm-select > .xm-body .xm-select-empty {
+  text-align: center;
+  color: #999;
+}
+xm-select > .xm-body .disabled {
+  cursor: no-drop;
+}
+xm-select > .xm-body .disabled:hover {
+  background-color: #FFF;
+}
+xm-select > .xm-body .disabled .xm-option-icon {
+  border-color: #C2C2C2 !important;
+}
+xm-select > .xm-body .disabled .xm-option-content {
+  color: #C2C2C2 !important;
+}
+xm-select > .xm-body .disabled.selected > .xm-option-icon {
+  color: #C2C2C2 !important;
+}
+xm-select > .xm-body .xm-search {
+  background-color: #FFF !important;
+  position: relative;
+  padding: 0 10px;
+  margin-bottom: 5px;
+  cursor: pointer;
+}
+xm-select > .xm-body .xm-search > i {
+  position: absolute;
+  color: ;
+}
+xm-select > .xm-body .xm-search-input {
+  border: none;
+  border-bottom: 1px solid #E6E6E6;
+  padding-left: 27px;
+  cursor: text;
+}
+xm-select > .xm-body .xm-paging {
+  padding: 0 10px;
+  display: flex;
+  margin-top: 5px;
+}
+xm-select > .xm-body .xm-paging > span:first-child {
+  border-radius: 2px 0 0 2px;
+}
+xm-select > .xm-body .xm-paging > span:last-child {
+  border-radius: 0 2px 2px 0;
+}
+xm-select > .xm-body .xm-paging > span {
+  display: flex;
+  flex: auto;
+  justify-content: center;
+  vertical-align: middle;
+  margin: 0 -1px 0 0;
+  background-color: #fff;
+  color: #333;
+  font-size: 12px;
+  border: 1px solid #e2e2e2;
+  flex-wrap: nowrap;
+  width: 100%;
+  overflow: hidden;
+  min-width: 50px;
+}
+xm-select > .xm-body .xm-toolbar {
+  padding: 0 10px;
+  display: flex;
+  margin: -3px 0;
+  cursor: default;
+}
+xm-select > .xm-body .xm-toolbar .toolbar-tag {
+  cursor: pointer;
+  display: flex;
+  margin-right: 20px;
+  color: ;
+  align-items: baseline;
+}
+xm-select > .xm-body .xm-toolbar .toolbar-tag:hover {
+  opacity: 0.8;
+}
+xm-select > .xm-body .xm-toolbar .toolbar-tag:active {
+  opacity: 1;
+}
+xm-select > .xm-body .xm-toolbar .toolbar-tag > i {
+  margin-right: 2px;
+  font-size: 14px;
+}
+xm-select > .xm-body .xm-toolbar .toolbar-tag:last-child {
+  margin-right: 0;
+}
+xm-select > .xm-body .xm-body-custom {
+  line-height: initial;
+  cursor: default;
+}
+xm-select > .xm-body .xm-body-custom * {
+  box-sizing: initial;
+}
+xm-select > .xm-body .xm-tree {
+  position: relative;
+}
+xm-select > .xm-body .xm-tree-icon {
+  display: inline-block;
+  margin-right: 3px;
+  cursor: pointer;
+  border: 6px dashed transparent;
+  border-left-color: #C2C2C2;
+  border-left-style: solid;
+  transition: all 0.3s;
+  -webkit-transition: all 0.3s;
+  z-index: 2;
+  visibility: hidden;
+}
+xm-select > .xm-body .xm-tree-icon.expand {
+  margin-top: 3px;
+  margin-right: 5px;
+  margin-left: -2px;
+  transform: rotate(90deg);
+}
+xm-select > .xm-body .xm-tree-icon.xm-visible {
+  visibility: visible;
+}
+xm-select > .xm-body .xm-tree .left-line {
+  position: absolute;
+  left: 13px;
+  width: 0;
+  z-index: 1;
+  border-left: 1px dotted #c0c4cc !important;
+}
+xm-select > .xm-body .xm-tree .top-line {
+  position: absolute;
+  left: 13px;
+  height: 0;
+  z-index: 1;
+  border-top: 1px dotted #c0c4cc !important;
+}
+xm-select > .xm-body .xm-tree .xm-tree-icon + .top-line {
+  margin-left: 1px;
+}
+xm-select > .xm-body .scroll-body > .xm-tree > .xm-option > .top-line,
+xm-select > .xm-body .scroll-body > .xm-option > .top-line {
+  width: 0 !important;
+}
+xm-select > .xm-body .xm-cascader-box {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  padding: 5px 0;
+  border: 1px solid #E6E6E6;
+  background-color: #fff;
+  border-radius: 2px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+  margin: -1px;
+}
+xm-select > .xm-body .xm-cascader-box::before {
+  content: ' ';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-right-color: #E6E6E6;
+  top: 10px;
+  left: -12px;
+}
+xm-select > .xm-body .xm-cascader-box::after {
+  content: ' ';
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-right-color: #fff;
+  top: 10px;
+  left: -11px;
+}
+xm-select > .xm-body .xm-cascader-scroll {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+xm-select > .xm-body.cascader {
+  width: unset;
+  min-width: unset;
+}
+xm-select > .xm-body.cascader .xm-option-content {
+  padding-left: 8px;
+}
+xm-select > .xm-body.cascader .disabled .xm-right-arrow {
+  color: #C2C2C2 !important;
+}
+xm-select > .xm-body.cascader .hide-icon.disabled .xm-right-arrow {
+  color: #999 !important;
+}
+xm-select .xm-input {
+  cursor: pointer;
+  border-radius: 2px;
+  border-width: 1px;
+  border-style: solid;
+  border-color: #E6E6E6;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background-color: #FFF;
+  line-height: 1.3;
+  padding-left: 10px;
+  outline: 0;
+  user-select: text;
+  -ms-user-select: text;
+  -moz-user-select: text;
+  -webkit-user-select: text;
+}
+xm-select .dis {
+  display: none;
+}
+xm-select .loading {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+xm-select .loader {
+  border: 0.2em dotted currentcolor;
+  border-radius: 50%;
+  -webkit-animation: 1s loader linear infinite;
+  animation: 1s loader linear infinite;
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  color: inherit;
+  vertical-align: middle;
+  pointer-events: none;
+}
+xm-select .xm-select-default {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border: none;
+  visibility: hidden;
+}
+xm-select .xm-select-disabled {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  cursor: no-drop;
+  z-index: 2;
+  opacity: 0.3;
+  background-color: #FFF;
+}
+xm-select .item--divided {
+  border-top: 1px solid #ebeef5;
+  width: calc(100% - 20px);
+  cursor: initial;
+}
+xm-select .xm-right-arrow {
+  position: absolute;
+  color: ;
+  right: 5px;
+  top: -1px;
+  font-weight: 700;
+  transform: scale(0.6, 1);
+}
+xm-select .xm-right-arrow::after {
+  content: '>';
+}
+xm-select[size='large'] {
+  min-height: 40px;
+  line-height: 40px;
+}
+xm-select[size='large'] .xm-input {
+  height: 40px;
+}
+xm-select[size='large'] .xm-label .scroll .label-content {
+  line-height: 34px;
+}
+xm-select[size='large'] .xm-label .xm-label-block {
+  height: 30px;
+  line-height: 30px;
+}
+xm-select[size='large'] .xm-body .xm-option .xm-option-icon {
+  height: 20px;
+  width: 20px;
+  font-size: 20px;
+}
+xm-select[size='large'] .xm-paging > span {
+  height: 34px;
+  line-height: 34px;
+}
+xm-select[size='large'] .xm-tree .left-line {
+  height: 100%;
+  bottom: 20px;
+}
+xm-select[size='large'] .xm-tree .left-line-group {
+  height: calc(100% - 40px);
+}
+xm-select[size='large'] .xm-tree .xm-tree-icon.xm-hidden + .top-line {
+  top: 19px;
+}
+xm-select[size='large'] .item--divided {
+  margin: 10px;
+}
+xm-select {
+  min-height: 36px;
+  line-height: 36px;
+}
+xm-select .xm-input {
+  height: 36px;
+}
+xm-select .xm-label .scroll .label-content {
+  line-height: 30px;
+}
+xm-select .xm-label .xm-label-block {
+  height: 26px;
+  line-height: 26px;
+}
+xm-select .xm-body .xm-option .xm-option-icon {
+  height: 18px;
+  width: 18px;
+  font-size: 18px;
+}
+xm-select .xm-paging > span {
+  height: 30px;
+  line-height: 30px;
+}
+xm-select .xm-tree .left-line {
+  height: 100%;
+  bottom: 18px;
+}
+xm-select .xm-tree .left-line-group {
+  height: calc(100% - 36px);
+}
+xm-select .xm-tree .xm-tree-icon.xm-hidden + .top-line {
+  top: 17px;
+}
+xm-select .item--divided {
+  margin: 9px;
+}
+xm-select[size='small'] {
+  min-height: 32px;
+  line-height: 32px;
+}
+xm-select[size='small'] .xm-input {
+  height: 32px;
+}
+xm-select[size='small'] .xm-label .scroll .label-content {
+  line-height: 26px;
+}
+xm-select[size='small'] .xm-label .xm-label-block {
+  height: 22px;
+  line-height: 22px;
+}
+xm-select[size='small'] .xm-body .xm-option .xm-option-icon {
+  height: 16px;
+  width: 16px;
+  font-size: 16px;
+}
+xm-select[size='small'] .xm-paging > span {
+  height: 26px;
+  line-height: 26px;
+}
+xm-select[size='small'] .xm-tree .left-line {
+  height: 100%;
+  bottom: 16px;
+}
+xm-select[size='small'] .xm-tree .left-line-group {
+  height: calc(100% - 32px);
+}
+xm-select[size='small'] .xm-tree .xm-tree-icon.xm-hidden + .top-line {
+  top: 15px;
+}
+xm-select[size='small'] .item--divided {
+  margin: 8px;
+}
+xm-select[size='mini'] {
+  min-height: 28px;
+  line-height: 28px;
+}
+xm-select[size='mini'] .xm-input {
+  height: 28px;
+}
+xm-select[size='mini'] .xm-label .scroll .label-content {
+  line-height: 22px;
+}
+xm-select[size='mini'] .xm-label .xm-label-block {
+  height: 18px;
+  line-height: 18px;
+}
+xm-select[size='mini'] .xm-body .xm-option .xm-option-icon {
+  height: 14px;
+  width: 14px;
+  font-size: 14px;
+}
+xm-select[size='mini'] .xm-paging > span {
+  height: 22px;
+  line-height: 22px;
+}
+xm-select[size='mini'] .xm-tree .left-line {
+  height: 100%;
+  bottom: 14px;
+}
+xm-select[size='mini'] .xm-tree .left-line-group {
+  height: calc(100% - 28px);
+}
+xm-select[size='mini'] .xm-tree .xm-tree-icon.xm-hidden + .top-line {
+  top: 13px;
+}
+xm-select[size='mini'] .item--divided {
+  margin: 7px;
+}
+.layui-form-pane xm-select {
+  margin: -1px -1px -1px 0;
+}
+</style></head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">离线题库</p>
+          <h1 id="appTitle">寄生虫学</h1>
+        </div>
+        <button class="icon-button" id="settingsButton" type="button" aria-label="设置">
+          <span aria-hidden="true">⚙</span>
+        </button>
+      </header>
+
+      <main class="workspace">
+        <section class="subject-row" aria-label="学科选择">
+          <label class="subject-switcher">
+            <span>学科</span>
+            <select id="subjectSelect"><option value="embedded-parasitology">寄生虫学（220题）</option></select>
+          </label>
+          <label class="chapter-switcher">
+            <span>章节</span>
+            <select id="chapterSelect"><option value="__all__">全部章节（220题）</option></select>
+          </label>
+        </section>
+
+        <section class="stats-grid" aria-label="刷题统计">
+          <div class="stat-card">
+            <span>总题数</span>
+            <strong id="totalCount">673</strong>
+          </div>
+          <div class="stat-card">
+            <span>已完成</span>
+            <strong id="doneCount">8</strong>
+          </div>
+          <div class="stat-card">
+            <span>正确率</span>
+            <strong id="accuracy">38%</strong>
+          </div>
+        </section>
+
+        <section class="toolbar" aria-label="刷题控制">
+          <div class="mode-tabs" role="tablist" aria-label="刷题模式">
+            <button class="mode-tab is-active" type="button" data-mode="all">全部</button>
+            <button class="mode-tab" type="button" data-mode="memorize">背题</button>
+            <button class="mode-tab" type="button" data-mode="wrong">错题</button>
+            <button class="mode-tab" type="button" data-mode="starred">收藏</button>
+            <button class="mode-tab" type="button" data-mode="slashed">斩题库</button>
+          </div>
+          <button class="icon-button" id="answerCardButton" type="button" aria-label="答题卡">
+            <span aria-hidden="true">📄</span>
+          </button>
+        </section>
+
+        <section class="question-panel" id="questionPanel" aria-live="polite">
+          <div class="question-meta">
+            <span id="questionType">上肢部解剖练习题 · 单选题 · 单选</span>
+            <span id="questionPosition">7 / 673</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-bar" id="progressBar" style="width: 1.04012%;"></div>
+          </div>
+          <div class="jump-control">
+            <input id="questionSlider" type="range" min="1" max="673" value="0" aria-label="题目进度">
+          </div>
+          <div class="question-heading">
+            <h2 id="questionText">关于腋窝外侧淋巴结的叙述,下列哪项是正确的()</h2>
+          </div>
+          <div class="options" id="options">
+      <button class="option-button is-correct" type="button" data-key="A" disabled="">
+        <span class="option-key">A</span>
+        <span class="option-text">沿腋静脉远侧段排列</span>
+      </button>
+    
+      <button class="option-button" type="button" data-key="B" disabled="">
+        <span class="option-key">B</span>
+        <span class="option-text">清除该群淋巴结时要注意保护胸背神经.</span>
+      </button>
+    
+      <button class="option-button" type="button" data-key="C" disabled="">
+        <span class="option-key">C</span>
+        <span class="option-text">输出管主要注入胸肌淋巴结</span>
+      </button>
+    
+      <button class="option-button is-selected is-wrong" type="button" data-key="D" disabled="">
+        <span class="option-key">D</span>
+        <span class="option-text">收纳肩胛区的淋巴回流</span>
+      </button>
+    
+      <button class="option-button" type="button" data-key="E" disabled="">
+        <span class="option-key">E</span>
+        <span class="option-text">乳腺癌淋巴转移常较早侵犯此群</span>
+      </button>
+    </div>
+          <button class="primary-button submit-button" id="submitButton" type="button" hidden="">
+            提交答案
+          </button>
+          <div class="answer-panel" id="answerPanel">
+            <div class="answer-line" id="answerLine">回答错误 · 答案 A</div>
+            <p id="explanation">外侧淋巴结沿腋静脉远侧段排列，收纳上肢大部分（除头静脉引流区外）淋巴回流，故A正确。B胸背神经与肩胛下淋巴结有关而非外侧淋巴结；C输出管注入中央淋巴结而非胸肌淋巴结；D收纳上肢淋巴而非肩胛区；E乳腺癌最先转移至胸肌淋巴结而非外侧淋巴结。</p>
+          </div>
+        </section>
+
+        <section class="bottom-actions" aria-label="题目操作">
+          <button class="secondary-button" id="prevButton" type="button">上一题</button>
+          <button class="secondary-button" id="starButton" type="button">收藏</button>
+          <button class="secondary-button" id="slashButton" type="button">斩题</button>
+          <button class="primary-button" id="nextButton" type="button">下一题</button>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="settings-dialog" id="settingsDialog">
+      <form method="dialog">
+        <div class="dialog-header">
+          <h2>题库设置</h2>
+          <button class="icon-button" type="submit" aria-label="关闭">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <label class="settings-field">
+          <span>新学科名称</span>
+          <input class="text-input" id="subjectNameInput" type="text" placeholder="例如 医学心理学、免疫学">
+        </label>
+        <label class="file-picker">
+          <span>导入一个或多个 txt 题库到新学科</span>
+          <input id="fileInput" type="file" accept=".txt,text/plain" multiple="">
+        </label>
+        <div class="dialog-actions">
+          <button class="secondary-button" id="resetProgressButton" type="button">清空当前进度</button>
+          <button class="secondary-button" id="resetChapterProgressButton" type="button">清空当前章节</button>
+          <button class="secondary-button" id="exportModifiedButton" type="button">导出修改网页</button>
+          <button class="secondary-button" id="loadDefaultButton" type="button">恢复内置学科</button>
+          <button class="secondary-button" id="deleteSubjectButton" type="button">删除当前学科</button>
+        </div>
+        <p class="hint" id="parseHint">已导出修改后的网页，可上传到 GitHub。</p>
+      </form>
+    </dialog>
+
+    <dialog class="answer-card-dialog" id="answerCardDialog">
+      <form method="dialog">
+        <div class="dialog-header">
+          <h2>答题卡</h2>
+          <button class="icon-button" type="submit" aria-label="关闭">
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+        <div class="answer-card-grid" id="answerCardGrid" aria-label="题号列表"></div>
+      </form>
+    </dialog>
+
+    <template id="optionTemplate">
+      <button class="option-button" type="button">
+        <span class="option-key"></span>
+        <span class="option-text"></span>
+      </button>
+    </template>
+
+    
+    
+    
+
+    
+    
+    
+    <script class="embedded-question-bank" data-subject-id="embedded-parasitology" data-subject-name="寄生虫学" data-source-name="寄生虫学题库.txt" type="text/plain">
+[章节] 寄生虫学
+[单选题]
+
+[题目] 1. 不能作为传染源的是()
+A. 旋毛形线虫感染者
+B. 蠕形住肠线虫感染者
+C. 似蚓蛔线虫感染者
+D. 华支睾吸虫感染者
+E. 丝虫感染者
+[答案] A
+
+[题目] 2. 类类圆线虫的感染方式主要是()
+A. 输血
+B. 蚊虫叮咬
+C. 丝状蚴经皮肤钻入或自身感染
+D. 胎盘传播
+E. 食入感染期虫卵
+[答案] C
+
+[题目] 3. 卫氏并殖吸虫的感染阶段是()
+A. 毛蚴
+B. 尾蚴
+C. 胞蚴
+D. 囊蚴
+E. 虫卵
+[答案] D
+
+[题目] 4. 诊断蛲虫病常用的方法是()
+A. 粪便涂片法
+B. 尿液检查
+C. 痰液检查
+D. 血清学检查
+E. 肛周透明胶纸法
+[答案] E
+
+[题目] 5. 生物源性蠕虫最重要的生活史特点在于()
+A. 必须在外界发育
+B. 必须经口感染
+C. 生活史中无中间宿主
+D. 生活史中必须有保虫宿主
+E. 生活史中必须有中间宿主
+[答案] E
+
+[题目] 6. 黑热病患者全血细胞减少的主要原因是()
+A. 急性溶血
+B. 脾功能亢进及骨髓造血功能受抑制
+C. 重度营养不良
+D. 反复出血
+E. 虫体直接破坏红细胞
+[答案] B
+
+[题目] 7. 黑热病病原学诊断最常用且安全的方法是()
+A. 骨髓穿刺涂片查无鞭毛体
+B. 厚血膜涂片
+C. 脾穿刺涂片
+D. 动物接种
+E. 淋巴结活检
+[答案] A
+
+[题目] 8. 机会致病性寄生虫是指()
+A. 随机感染的寄生虫
+B. 免疫功能低下时致病的寄生虫
+C. 偶然感染的寄生虫
+D. 免疫功能正常时致病的寄生虫
+E. 暂时寄生的寄生虫
+[答案] B
+
+[题目] 9. 粪便检查寄生虫虫卵时,对送检标本的要求是()
+A. 放置24小时后送检
+B. 新鲜、避免混入尿液、多次送检
+C. 须加福尔马林固定
+D. 须空腹时采集
+E. 一次阴性即可排除
+[答案] B
+
+[题目] 10. 细粒棘球绦虫的中间宿主是()
+A. 鼠
+B. 羊、牛、人
+C. 犬
+D. 猫
+E. 蛙
+[答案] B
+
+[题目] 11. 链状带绦虫与肥胖带绦虫孕节的鉴别要点是()
+A. 虫体长度
+B. 虫卵形态
+C. 子宫侧支数:前者7~13支,后者15~30支
+D. 头节形状
+E. 寄生部位
+[答案] C
+
+[题目] 12. 旋毛虫病的临床表现一般依次分为()
+A. 潜伏期、发热期、恢复期
+B. 肠道期、肌肉期、恢复期
+C. 幼虫移行期、囊包形成期、恢复期
+D. 前驱期、极期、恢复期
+E. 肠外期、肠内期、恢复期
+[答案] B
+
+[题目] 13. 蛲虫病的常见传播方式是()
+A. 蚊虫叮咬
+B. 飞沫传播
+C. 口-手-口
+D. 皮肤接触
+E. 输血
+[答案] C
+
+[题目] 14. 疟原虫红细胞外期寄生的细胞是()
+A. 红细胞
+B. 淋巴细胞
+C. 巨噬细胞
+D. 血管内皮细胞
+E. 肝细胞
+[答案] E
+
+[题目] 15. 疟原虫子孢子形成的部位是()
+A. 人体红细胞
+B. 人体肝细胞
+C. 蚊胃内的合子
+D. 蚊唾液腺内直接形成
+E. 蚊胃壁的卵囊内
+[答案] E
+
+[题目] 16. 布氏姜片吸虫的成虫主要寄生在()
+A. 人的肝脏内
+B. 水生植物表面
+C. 人体小肠内
+D. 人的肺部
+E. 扁卷螺的肝内
+[答案] C
+
+[题目] 17. 下列属于体外寄生虫的是()
+A. 囊尾蚴
+B. 蛔虫
+C. 血吸虫
+D. 蜱虫
+E. 阿米巴原虫
+[答案] D
+
+[题目] 18. 蓝氏贾第鞭毛虫感染典型的临床表现是()
+A. 高热、抽搐
+B. 肝区疼痛、黄疸
+C. 腹泻、腹胀、脂肪泻及吸收不良
+D. 象皮肿
+E. 肛周瘙痒
+[答案] C
+
+[题目] 19. 华支睾吸虫病治疗的首选药物是()
+A. 葡萄糖酸锑钠
+B. 吡喹酮
+C. 甲硝唑
+D. 氯喹
+E. 乙胺嗪
+[答案] B
+
+[题目] 20. 男性感染阴道毛滴虫后常表现为()
+A. 多无明显症状,或表现为尿道炎、前列腺炎
+B. 典型尿道炎伴大量脓性分泌物
+C. 阴囊象皮肿
+D. 肛周瘙痒
+E. 睾丸鞘膜积液
+[答案] A
+
+[题目] 21. 黑热病的主要保虫宿主是()
+A. 猫
+B. 鼠
+C. 牛
+D. 猪
+E. 犬
+[答案] E
+
+[题目] 22. 阿米巴痢疾典型的粪便性状是()
+A. 腥臭的暗红色果酱样便
+B. 脓血便伴里急后重
+C. 米泔水样便
+D. 柏油样便
+E. 蛋花汤样便
+[答案] A
+
+[题目] 23. 关于绦虫下列不正确的是()
+A. 链体是虫体最显著的部分
+B. 链体的成熟节片中各有雌、雄生殖器官一套
+C. 生活史中只需要一个中间宿主
+D. 虫体背腹扁平
+E. 左右对称,大多分节
+[答案] C
+
+[题目] 24. 阴道毛滴虫的主要传播途径是()
+A. 呼吸道传播
+B. 胎盘传播
+C. 血液传播
+D. 蚊媒传播
+E. 性接触传播
+[答案] E
+
+[题目] 25. 蛔虫病的并发症不包括()
+A. 胰腺炎
+B. 阑尾炎
+C. 象皮肿
+D. 肠梗阻
+E. 胆道蛔虫症
+[答案] C
+
+[题目] 26. 下列方法中对棘球蚴病有确诊价值的是()
+A. 询问病史,了解病人是否来自疫区
+B. 血清学检查阳性
+C. 手术取出棘球蚴或者检获棘球蚴碎片
+D. X线和B超
+E. CT准确地检测出各种病理影像
+[答案] C
+
+[题目] 27. 寄生虫病流行的季节性主要取决于()
+A. 媒介节肢动物消长及人群接触疫水(疫土)的机会
+B. 人群性别构成
+C. 治疗药物的可及性
+D. 虫体抗原变异
+E. 宿主遗传背景
+[答案] A
+
+[题目] 28. 布氏姜片吸虫的中间宿主是()
+A. 沼螺
+B. 扁卷螺
+C. 豆螺
+D. 川卷螺
+E. 钉螺
+[答案] B
+
+[题目] 29. 蛔虫幼虫移行至肺时可引起()
+A. 肺脓肿
+B. 过敏性肺炎(Loeffler综合征)
+C. 支气管扩张
+D. 肺内囊肿
+E. 胸膜炎
+[答案] B
+
+[题目] 30. 华支睾吸虫病最主要的临床表现是()
+A. 癫痫发作
+B. 胆管炎、胆石症,晚期可致肝硬化
+C. 咳嗽、咯铁锈色痰
+D. 腹泻、脂肪泻
+E. 象皮肿
+[答案] B
+
+[题目] 31. 丝虫病的主要临床表现是()
+A. 腹痛
+B. 贫血
+C. 象皮肿
+D. 咳嗽
+E. 皮疹
+[答案] C
+
+[题目] 32. 吸虫成虫具有()
+A. 口吸盘、小钩和顶突
+B. 腹吸盘、小钩和顶突
+C. 口吸盘和腹吸盘
+D. 口吸盘、腹吸盘和小钩
+E. 顶突和小钩
+[答案] C
+
+[题目] 33. 蠕形住肠线虫成虫产卵部位是()
+A. 肛周皮肤
+B. 盲肠腔内
+C. 直肠黏膜内
+D. 结肠肠腔
+E. 小肠黏膜
+[答案] A
+
+[题目] 34. 可侵入人体眼部的寄生虫是()
+A. 链状带绦虫囊尾蚴
+B. 蠕形住肠线虫虫卵
+C. 旋毛形线虫成虫
+D. 肥胖带绦虫囊尾蚴
+E. 溶组织内阿米巴包囊
+[答案] A
+
+[题目] 35. 蛲虫的生活史特点是()
+A. 经蚊媒传播
+B. 经呼吸道感染
+C. 无需中间宿主
+D. 需两个中间宿主
+E. 经皮肤感染
+[答案] C
+
+[题目] 36. 华支睾吸虫的第二中间宿主是()
+A. 淡水螺
+B. 猪
+C. 淡水鱼、淡水虾
+D. 荸荠
+E. 淡水蟹
+[答案] C
+
+[题目] 37. 阴道毛滴虫的生活史中有()
+A. 包囊和滋养体
+B. 虫卵
+C. 滋养体
+D. 包囊
+E. 子孢子
+[答案] C
+
+[题目] 38. 人可作终宿主又可作中间宿主的寄生虫是()
+A. 肥胖带绦虫
+B. 蓝氏贾第鞭毛虫
+C. 丝虫
+D. 十二指肠钩口线虫
+E. 链状带绦虫
+[答案] E
+
+[题目] 39. 链状带绦虫卵的形态特征是()
+A. 胚膜厚、具放射状条纹,内含六钩蚴
+B. 椭圆形、内含多个卵细胞
+C. 卵壳厚、表面凹凸
+D. 有卵盖和肩峰
+E. 桶形、两端有透明栓
+[答案] A
+
+[题目] 40. 钩虫病患者出现“异嗜症”是指()
+A. 厌食
+B. 喜食生米
+C. 进食后反复呕吐
+D. 喜食泥土、煤渣等非食物物质
+E. 暴饮暴食
+[答案] D
+
+[题目] 41. 蛲虫成虫主要寄生于()
+A. 盲肠、结肠及回盲部
+B. 胆道
+C. 直肠
+D. 小肠上段
+E. 十二指肠
+[答案] A
+
+[题目] 42. 疟原虫的中间宿主是()
+A. 按蚊
+B. 蜱
+C. 白蛉
+D. 人
+E. 蚤
+[答案] D
+
+[题目] 43. 宿主感染寄生虫后最常见的结局是()
+A. 宿主死亡
+B. 发生超敏反应性疾病
+C. 虫体被完全清除
+D. 带虫状态(隐性感染)
+E. 虫体异位寄生
+[答案] D
+
+[题目] 44. 下列哪项不属于寄生虫对宿主的损害作用()
+A. 致畸作用
+B. 机械性损伤
+C. 毒性作用
+D. 掠夺营养
+E. 免疫损伤(超敏反应)
+[答案] A
+
+[题目] 45. 我国流行的丝虫种类是()
+A. 常现曼森线虫、链尾曼森线虫
+B. 班氏吴策线虫、马来布鲁线虫
+C. 班氏吴策线虫、罗阿罗阿丝虫
+D. 马来布鲁线虫、盘尾丝虫
+E. 罗阿罗阿丝虫、盘尾丝虫
+[答案] B
+
+[题目] 46. 钩虫的丝状蚴侵入皮肤后可引起()
+A. 钩蚴性皮炎
+B. 荨麻疹
+C. 脓疱疮
+D. 溃疡
+E. 蜂窝织炎
+[答案] A
+
+[题目] 47. 医学原虫生活史中,运动、摄食、增殖的阶段是()
+A. 包囊
+B. 滋养体
+C. 幼虫
+D. 子孢子
+E. 虫卵
+[答案] B
+
+[题目] 48. 寄生虫生活史中,成虫或有性生殖阶段寄生的宿主称为()
+A. 储存宿主
+B. 转续宿主
+C. 保虫宿主
+D. 中间宿主
+E. 终宿主
+[答案] E
+
+[题目] 49. 下列哪一项是原虫的无性生殖方式()
+A. 孢子生殖(有性后)
+B. 雌雄交配
+C. 二分裂
+D. 接合生殖
+E. 配子生殖
+[答案] C
+
+[题目] 50. 不属于阴道毛滴虫的流行传播因素是()
+A. 病人及带虫者
+B. 包囊抵抗力强
+C. 滋养体抵抗力强
+D. 间接接触传播
+E. 直接接触传播
+[答案] B
+
+[题目] 51. 阴道毛滴虫的感染阶段是()
+A. 滋养体和包囊
+B. 滋养体
+C. 包囊前期
+D. 成熟包囊
+E. 卵囊
+[答案] B
+
+[题目] 52. 蛲虫的感染阶段是()
+A. 丝状蚴
+B. 囊包蚴
+C. 成虫
+D. 感染性虫卵
+E. 幼虫
+[答案] D
+
+[题目] 53. 阴道毛滴虫致病的主要机制是()
+A. 引起全身超敏反应
+B. 消耗糖原、抑制乳酸杆菌,使阴道pH升高
+C. 分泌外毒素溶解组织
+D. 侵入阴道上皮细胞内大量增殖
+E. 机械性阻塞阴道
+[答案] B
+
+[题目] 54. 疟疾的传播媒介是()
+A. 雄按蚊
+B. 雌按蚊
+C. 雄伊蚊
+D. 雄库蚊
+E. 雌伊蚊
+[答案] B
+
+[题目] 55. 肥胖带绦虫区别于链状带绦虫的特征是()
+A. 孕节子宫分支每侧 7~13 支,分支不整齐
+B. 人可作为中间宿主
+C. 成虫寄生于结肠
+D. 头节具有顶突和小钩
+E. 人仅能作为终宿主,不发生囊尾蚴病
+[答案] E
+
+[题目] 56. 诊断丝虫病常用采血时间为()
+A. 午后
+B. 白天
+C. 随时
+D. 夜间(晚 9 点~次晨 2 点)
+E. 清晨空腹
+[答案] D
+
+[题目] 57. 在寄生虫病防治过程中,下列哪项不是保护易感者应采取的措施()
+A. 改善生产条件
+B. 改进生产方式
+C. 加强个人防护
+D. 改变不良饮食习惯
+E. 消灭蚊蝇传播媒介
+[答案] E
+
+[题目] 58. 脑型疟主要见于()
+A. 四种疟原虫均常见
+B. 间日疟
+C. 卵形疟
+D. 三日疟
+E. 恶性疟
+[答案] E
+
+[题目] 59. 疟原虫进入蚊体内能继续发育的时期是()
+A. 晚期滋养体
+B. 环状体
+C. 子孢子
+D. 雌、雄配子体
+E. 裂殖体
+[答案] D
+
+[题目] 60. 旋毛虫病的确诊依据是()
+A. 肌肉活检查幼虫囊包
+B. 脑脊液检查
+C. 粪便查虫卵
+D. 免疫学检测
+E. 血常规
+[答案] A
+
+[题目] 61. 白蛉的吸血习性为()
+A. 成虫、幼虫均吸血
+B. 雌雄蛉均吸血
+C. 仅雌蛉吸血
+D. 仅吸人血
+E. 仅雄蛉吸血
+[答案] C
+
+[题目] 62. 牛带绦虫病患者主诉的最常见的临床症状是()
+A. 粪便中有节片排出
+B. 孕节片可主动从肛周逸出,产生肛周皮肤瘙痒症
+C. 消化道功能紊乱症状
+D. 皮下肌肉有结节形成
+E. 呼吸道炎性症状
+[答案] B
+
+[题目] 63. 吃未煮熟的猪肉,可感染下列哪种寄生虫()
+A. 布氏姜片吸虫
+B. 似蚓蛔线虫
+C. 丝虫
+D. 毛首鞭形线虫
+E. 链状带绦虫
+[答案] E
+
+[题目] 64. 关于绦虫的形态描述正确的是()
+A. 雌雄异体
+B. 虫体不分节
+C. 虫体呈圆柱形
+D. 消化道不完整
+E. 虫体无体腔
+[答案] E
+
+[题目] 65. 卫氏并殖吸虫病皮下结节型最常见的部位是()
+A. 手掌、足底
+B. 头皮
+C. 肛周
+D. 颈前
+E. 腹壁、胸壁皮下
+[答案] E
+
+[题目] 66. 疟疾贫血发生的原因不包括()
+A. 红细胞被裂殖子破坏
+B. 脾功能亢进吞噬红细胞
+C. 免疫病理导致的溶血
+D. 虫体大量消耗维生素B12
+E. 骨髓造血功能受抑制
+[答案] D
+
+[题目] 67. 象皮肿的发生机制是()
+A. 成虫直接阻塞血管
+B. 静脉回流受阻
+C. 低蛋白血症
+D. 淋巴管反复炎症、阻塞,淋巴液淤积并纤维化
+E. 动脉供血不足
+[答案] D
+
+[题目] 68. 马来丝虫的主要寄生部位是()
+A. 肌肉
+B. 浅部淋巴系统
+C. 皮下组织
+D. 血液
+E. 深部淋巴系统
+[答案] B
+
+[题目] 69. 检查阴道毛滴虫常用方法()
+A. 阴道分泌物生理盐水镜检
+B. 粪便检查法
+C. 血液涂片法
+D. 尿液检查法
+E. 阴道内窥镜检查
+[答案] A
+
+[题目] 70. 理论上人既可作为中间宿主,又可作为终宿主的寄生虫是()
+A. 卫氏并殖吸虫
+B. 十二指肠钩虫
+C. 似蚓蛔线虫
+D. 旋毛形线虫
+E. 布氏姜片吸虫
+[答案] D
+
+[题目] 71. 隐孢子虫主要寄生部位是()
+A. 小肠上皮细胞微绒毛
+B. 结肠上皮细胞
+C. 巨噬细胞
+D. 肝胆管上皮细胞
+E. 肺上皮细胞
+[答案] A
+
+[题目] 72. 弓形虫病最常用的实验室诊断方法是()
+A. 厚血膜涂片
+B. 血清学试验检测特异性抗体
+C. 粪便查卵囊
+D. 骨髓穿刺
+E. 动物接种
+[答案] B
+
+[题目] 73. 蛔虫受精卵的形态特征是()
+A. 胚膜具放射状条纹
+B. 芝麻形、有卵盖
+C. 桶形、两端有透明栓
+D. 宽椭圆形、卵壳厚、表面有凹凸不平的蛋白质膜
+E. 圆形、卵壳薄
+[答案] D
+
+[题目] 74. 日本血吸虫的感染阶段是()
+A. 囊蚴
+B. 尾蚴
+C. 胞蚴
+D. 虫卵
+E. 毛蚴
+[答案] B
+
+[题目] 75. 蓝氏贾第鞭毛虫的生活史与溶组织内阿米巴明显不同的是()
+A. 排离人体的阶段有滋养体和包囊
+B. 滋养体寄生部位主要在人体的十二指肠或空肠
+C. 感染阶段为四核包囊
+D. 致病阶段为滋养体
+E. 生活史中有滋养体和包囊阶段
+[答案] B
+
+[题目] 76. 班氏吴策线虫主要寄生于()
+A. 血液
+B. 浅部淋巴系统
+C. 横纹肌
+D. 皮下组织
+E. 深部淋巴系统
+[答案] E
+
+[题目] 77. 班氏吴策线虫和马来布鲁线虫(丝虫)的感染阶段是()
+A. 虫卵
+B. 丝状蚴
+C. 微丝蚴
+D. 囊包
+E. 杆状蚴
+[答案] B
+
+[题目] 78. 日本血吸虫对人的危害主要是由于虫卵()
+A. 机械性阻塞血管
+B. 沉积在组织、器官中压迫周围组织
+C. 虫卵死亡后造成周围组织的超敏反应
+D. 引起贫血
+E. 分泌的可溶性虫卵抗原(SEA)导致虫卵肉芽肿形成
+[答案] E
+
+[题目] 79. 宿主对寄生虫的作用,哪一项是错误的()
+A. 完全没有抵抗能力
+B. 可以形成带虫免疫
+C. 出现超敏反应造成组织损伤
+D. 产生免疫应答
+E. 限制虫体发育、杀伤虫体
+[答案] A
+
+[题目] 80. 蓝氏贾第鞭毛虫主要寄生于宿主的()
+A. 结肠
+B. 回盲部
+C. 十二指肠
+D. 回肠
+E. 直肠
+[答案] C
+
+[题目] 81. 蛲虫病的流行特点是()
+A. 经水传播为主
+B. 家庭内传播常见
+C. 仅见于农村
+D. 季节性明显
+E. 仅见于儿童
+[答案] B
+
+[题目] 82. 下列医学节肢动物中,属于完全变态发育的是()
+A. 蜱
+B. 臭虫
+C. 虱
+D. 螨
+E. 蚊
+[答案] E
+
+[题目] 83. 人体猪带绦虫病的感染途径和感染阶段为()
+A. 经皮肤感染六钩蚴
+B. 经口食入猪囊尾蚴
+C. 经胎盘感染六钩蚴
+D. 经口食入猪带绦虫卵
+E. 经皮肤感染猪囊尾蚴
+[答案] B
+
+[题目] 84. 避免生食或半生食溪蟹、蝲蛄可预防感染的寄生虫是()
+A. 卫氏并殖吸虫
+B. 华支睾吸虫
+C. 日本血吸虫
+D. 布氏姜片吸虫
+E. 旋毛形线虫
+[答案] A
+
+[题目] 85. 溶组织内阿米巴的传播期是()
+A. 囊前期
+B. 两核包囊
+C. 囊后滋养体
+D. 滋养体
+E. 四核包囊
+[答案] E
+
+[题目] 86. 原虫在不良环境中形成的静止阶段是()
+A. 包囊
+B. 配子体
+C. 卵囊
+D. 滋养体
+E. 裂殖体
+[答案] A
+
+[题目] 87. 人体猪囊虫病的感染途径和感染阶段为()
+A. 经皮肤感染猪囊尾蚴
+B. 经皮肤感染六钩蚴
+C. 经胎盘感染六钩蚴
+D. 经口食入猪囊尾蚴
+E. 经口食入猪带绦虫卵
+[答案] E
+
+[题目] 88. 杜氏利什曼原虫的传播媒介是()
+A. 白蛉
+B. 库蚊
+C. 虱
+D. 伊蚊
+E. 按蚊
+[答案] A
+
+[题目] 89. 广州管圆线虫的终宿主是()
+A. 猪
+B. 人类
+C. 猫
+D. 牛
+E. 鼠类
+[答案] E
+
+[题目] 90. 钩虫成虫的主要寄生部位是()
+A. 盲肠
+B. 小肠上段
+C. 胃
+D. 直肠
+E. 结肠
+[答案] B
+
+[题目] 91. 旋毛虫的感染阶段是()
+A. 感染性虫卵
+B. 幼虫囊包
+C. 成虫
+D. 丝状蚴
+E. 感染性幼虫
+[答案] B
+
+[题目] 92. 钩虫病的临床表现不包括()
+A. 关节痛
+B. 心悸
+C. 贫血
+D. 咳嗽
+E. 乏力
+[答案] A
+
+[题目] 93. 日本血吸虫病的主要病理基础是()
+A. 免疫复合物沉积
+B. 成虫所致静脉内膜炎
+C. 童虫所致血管炎
+D. 尾蚴性皮炎
+E. 虫卵肉芽肿及纤维化
+[答案] E
+
+[题目] 94. 溶组织内阿米巴滋养体侵入肠壁组织,主要依靠()
+A. 伪足运动及穿孔素等酶的溶解作用
+B. 虫体表面抗原引起的免疫损伤
+C. 鞭毛的摆动
+D. 分泌外毒素直接杀伤细胞
+E. 纤毛的协调摆动
+[答案] A
+
+[题目] 95. 下列属于机会性致病寄生虫的是()
+A. 毛首鞭形线虫
+B. 刚地弓形虫
+C. 日本血吸虫
+D. 蠕形住肠线虫
+E. 似蚓蛔线虫
+[答案] B
+
+[题目] 96. 下列吸虫中雌雄异体的是()
+A. 肝吸虫
+B. 日本血吸虫
+C. 肺吸虫
+D. 斯氏狸殖吸虫
+E. 姜片吸虫
+[答案] B
+
+[题目] 97. 卫氏并殖吸虫病的主要传染源是()
+A. 患者、带虫者及保虫宿主(犬、猫、猪等)
+B. 川卷螺
+C. 淡水鱼
+D. 蚊、蝇
+E. 野猪
+[答案] A
+
+[题目] 98. 蛔虫的受精卵在外界发育为感染性虫卵需要()
+A. 适宜温度和湿度
+B. 低温环境
+C. 水中
+D. 缺氧环境
+E. 宿主体内
+[答案] A
+
+[题目] 99. 溶组织内阿米巴典型肠内病变为()
+A. 环形溃疡
+B. 带状溃疡
+C. 烧瓶样溃疡
+D. 地图样溃疡
+E. 火山口样溃疡
+[答案] C
+
+[题目] 100. 下列不属于昆虫纲形态特征的是()
+A. 通常具有两对翅
+B. 具有四对足
+C. 具有复眼
+D. 具有三对足
+E. 身体分为头、胸、腹三部分
+[答案] B
+
+[题目] 101. 旋毛虫病的预防措施是()
+A. 加强粪便管理,粪便无害化处理
+B. 防蚊灭蚊,避免蚊虫叮咬
+C. 不生食或半生食猪肉、野猪肉等肉类
+D. 接种疫苗
+E. 消灭钉螺,加强疫水管理
+[答案] C
+
+[题目] 102. 曼氏迭宫绦虫裂头蚴病的感染方式不包括()
+A. 食入含原尾蚴的剑水蚤
+B. 蚊虫叮咬
+C. 食入含裂头蚴的蛙肉、蛇肉
+D. 饮含剑水蚤的生水
+E. 用生蛙肉敷贴伤口或眼部
+[答案] B
+
+[题目] 103. 丝虫病的诊断常用方法是()
+A. 尿液检查
+B. 夜间采血查微丝蚴
+C. 痰液检查
+D. 粪便检查
+E. 皮肤活检
+[答案] B
+
+[题目] 104. 鞭虫病的治疗药物常用()
+A. 奎宁
+B. 阿苯达唑
+C. 甲硝唑
+D. 氯喹
+E. 吡喹酮
+[答案] B
+
+[题目] 105. 用于杀灭肝细胞内休眠子、防止复发的药物是()
+A. 奎宁
+B. 乙胺嘧啶
+C. 氯喹
+D. 伯氨喹
+E. 青蒿素
+[答案] D
+
+[题目] 106. 检测循环抗原的主要意义是()
+A. 判断既往感染
+B. 鉴别虫种形态
+C. 评估媒介密度
+D. 早期诊断和疗效考核
+E. 判断宿主免疫状态
+[答案] D
+
+[题目] 107. 医学原虫的基本结构不包括()
+A. 细胞核
+B. 细胞膜
+C. 运动细胞器
+D. 细胞质
+E. 细胞壁
+[答案] E
+
+[题目] 108. 直肠黏膜活组织检查可用于诊断的寄生虫病()
+A. 血吸虫病
+B. 肝吸虫病
+C. 蛲虫病
+D. 肺吸虫病
+E. 姜片虫病
+[答案] A
+
+[题目] 109. 人体感染疟原虫后机体的免疫类型是()
+A. 缺乏有效免疫
+B. 带虫免疫
+C. 伴随免疫
+D. 终生免疫
+E. 消除免疫
+[答案] B
+
+[题目] 110. 刚地弓形虫的终宿主是()
+A. 食草动物
+B. 猫科动物
+C. 爬行动物
+D. 啮齿类动物
+E. 人
+[答案] B
+
+[题目] 111. 旋毛虫病的主要感染途径是()
+A. 皮肤接触
+B. 呼吸道吸入
+C. 饮水污染
+D. 食入未煮熟的猪肉
+E. 蚊虫叮咬
+[答案] D
+
+[题目] 112. 日本血吸虫的中间宿主是()
+A. 淡水鱼、虾
+B. 钉螺
+C. 淡水蟹
+D. 川卷螺
+E. 豆螺
+[答案] B
+
+[题目] 113. 晚期血吸虫病不包括下列哪一型()
+A. 腹腔积液型
+B. 结肠增殖型
+C. 巨脾型
+D. 侏儒型
+E. 脑型
+[答案] E
+
+[题目] 114. 疟原虫感染人体的阶段是()
+A. 环状体
+B. 配子体
+C. 子孢子
+D. 动合子
+E. 裂殖子
+[答案] C
+
+[题目] 115. 华支睾吸虫导致的主要病理损害是患者的()
+A. 肝脏脂肪变性
+B. 胰腺坏死
+C. 十二指肠溃疡
+D. 肝的次级胆管受损
+E. 结肠炎
+[答案] D
+
+[题目] 116. 鞭虫病的诊断主要依靠()
+A. 影像学检查
+B. 免疫学方法
+C. 粪便查虫卵
+D. 血涂片
+E. 肛周拭子
+[答案] C
+
+[题目] 117. 钩虫的主要感染途径是()
+A. 丝状蚴经皮肤钻入
+B. 蚊虫叮咬
+C. 经口食入感染期虫卵
+D. 输血
+E. 胎盘传播
+[答案] A
+
+[题目] 118. 孕妇感染弓形虫,可发生()
+A. 仅造成孕妇严重贫血
+B. 经呼吸道传给胎儿
+C. 蚊虫叮咬传给胎儿
+D. 胎盘传播,造成胎儿畸形、流产
+E. 不会传给胎儿
+[答案] D
+
+[题目] 119. 丝虫病急性期的典型表现是()
+A. 肛周瘙痒
+B. 鞘膜积液
+C. 象皮肿
+D. 乳糜尿
+E. 淋巴管炎、淋巴结炎及丝虫热
+[答案] E
+
+[题目] 120. 下列吸虫中,不属于经口感染的是()
+A. 布氏姜片吸虫
+B. 卫氏并殖吸虫
+C. 华支睾吸虫
+D. 斯氏狸殖吸虫
+E. 日本血吸虫
+[答案] E
+
+[题目] 121. 下列哪项是目前我国新出现的寄生虫病()
+A. 微小隐孢子虫病
+B. 似蚓蛔线虫病
+C. 刚地弓形虫病
+D. 蓝氏贾第鞭毛虫病
+E. 猪带绦虫病
+[答案] A
+
+[题目] 122. 细粒棘球绦虫的致病阶段是()
+A. 六钩蚴
+B. 虫卵
+C. 成虫
+D. 棘球蚴
+E. 原头蚴
+[答案] D
+
+[题目] 123. 目前治疗日本血吸虫病的首选药物是()
+A. 硝硫氰胺
+B. 呋喃丙胺
+C. 吡喹酮
+D. 酒石酸锑钾
+E. 血防-846
+[答案] C
+
+[题目] 124. 蓝氏贾第鞭毛虫的感染阶段是()
+A. 子孢子
+B. 裂殖体
+C. 包囊
+D. 卵囊
+E. 滋养体
+[答案] C
+
+[题目] 125. 卫氏并殖吸虫在人体的主要寄生部位是()
+A. 结肠
+B. 小肠
+C. 肺
+D. 肠系膜静脉
+E. 淋巴系统
+[答案] C
+
+[题目] 126. 寄生虫对寄生生活最主要适应性的表现是()
+A. 有多个中间宿主
+B. 生殖能力增强
+C. 对中间宿主适应性的加强
+D. 对气候的适应
+E. 对运动器官的改变
+[答案] B
+
+[题目] 127. 阿米巴肝脓肿最好发的部位是()
+A. 肝尾叶
+B. 肝门区
+C. 肝右叶
+D. 胆囊床
+E. 肝左叶
+[答案] C
+
+[题目] 128. 生食蝲蛄或石蟹可能感染()
+A. 肝片形吸虫
+B. 日本血吸虫
+C. 布氏姜片虫
+D. 华支睾吸虫
+E. 卫氏并殖吸虫
+[答案] E
+
+[题目] 129. 日本血吸虫成虫的主要寄生部位是()
+A. 肺静脉
+B. 淋巴管
+C. 肠系膜上动脉
+D. 肝内胆管
+E. 门静脉—肠系膜下静脉
+[答案] E
+
+[题目] 130. 带绦虫病患者驱虫治疗后判断治愈的依据是()
+A. 腹围缩小
+B. 粪便中查不到虫卵
+C. 嗜酸性粒细胞计数下降
+D. 症状完全消失
+E. 治疗后3~4个月内粪便中未再查见孕节或虫卵
+[答案] E
+
+[题目] 131. 卫氏并殖吸虫成虫在人体内主要形成()
+A. 肺内囊肿
+B. 脑内脓肿
+C. 肝胆管结石
+D. 皮下包囊
+E. 肠壁溃疡
+[答案] A
+
+[题目] 132. 牛带绦虫的感染阶段是()
+A. 虫卵
+B. 似囊尾蚴
+C. 裂头蚴
+D. 六钩蚴
+E. 囊尾蚴
+[答案] E
+
+[题目] 133. 自然疫源性寄生虫病指()
+A. 只经过食物传播
+B. 野生动物间循环,人进入疫源地可感染
+C. 只在温带流行
+D. 只经过水源传播
+E. 只在人群传播
+[答案] B
+
+[题目] 134. 微丝蚴在外周血中呈夜现周期性,其主要原因是()
+A. 夜间体温升高
+B. 与媒介蚊的活动及宿主作息节律有关
+C. 白天被脾脏清除,夜间重新释放
+D. 夜间血液浓缩
+E. 微丝蚴在白天全部死亡
+[答案] B
+
+[题目] 135. 寄生虫与宿主长期相互适应,虫体逃避免疫攻击的现象称为()
+A. 带虫免疫
+B. 免疫逃避
+C. 免疫抑制
+D. 超敏反应
+E. 伴随免疫
+[答案] B
+
+[题目] 136. 日本血吸虫的主要保虫宿主是()
+A. 牛、羊等哺乳动物
+B. 蚊
+C. 溪蟹
+D. 淡水鱼
+E. 钉螺
+[答案] A
+
+[题目] 137. 广州管圆线虫病的感染途径是()
+A. 食入未煮熟的螺类或蔬菜
+B. 蚊虫叮咬
+C. 皮肤接触
+D. 饮水污染
+E. 呼吸道吸入
+[答案] A
+
+[题目] 138. 旋毛虫的主要保虫宿主是()
+A. 牛、羊
+B. 禽类
+C. 犬、猫
+D. 猪、鼠等哺乳动物
+E. 鱼类
+[答案] D
+
+[题目] 139. 下列对溶组织内阿米巴病传播的描述属于错误的是()
+A. 携带阿米巴滋养体的病人和带虫者为传染源
+B. 人体对溶组织内阿米巴均易感
+C. 4核包囊随宿主粪便排出污染环境
+D. 蝇及蟑螂等昆虫也能起一定的传播作用
+E. 4核包囊通过粪-口途径传播
+[答案] A
+
+[题目] 140. 卫氏并殖吸虫感染人体的方式不包括()
+A. 饮用含囊蚴的生水
+B. 食未熟的淡水鱼
+C. 食未熟的溪蟹
+D. 烤吃含童虫的未熟野猪肉
+E. 食未熟的蝲蛄
+[答案] B
+
+[题目] 141. 溶组织内阿米巴的感染阶段是()
+A. 小滋养体
+B. 四核包囊
+C. 单核包囊
+D. 大滋养体
+E. 双核包囊
+[答案] B
+
+[题目] 142. 鞭虫病的典型症状是()
+A. 咳嗽
+B. 腹泻带血
+C. 头痛
+D. 剧烈腹痛
+E. 肛周瘙痒
+[答案] B
+
+[题目] 143. 旋毛虫幼虫主要寄生在人体的()
+A. 脑组织
+B. 横纹肌
+C. 肺部
+D. 小肠
+E. 肝脏
+[答案] B
+
+[题目] 144. 棘球蚴病最常累及的器官是()
+A. 肝
+B. 肾
+C. 骨
+D. 肺
+E. 脑
+[答案] A
+
+[题目] 145. 下列属于直接型生活史(土源性蠕虫)特点的是()
+A. 幼虫在中间宿主体内发育
+B. 需要中间宿主
+C. 不需要中间宿主
+D. 多为生物源性蠕虫
+E. 必须经媒介昆虫叮咬感染
+[答案] C
+
+[题目] 146. 蛔虫成虫主要寄生在人体的()
+A. 盲肠
+B. 直肠
+C. 小肠
+D. 胃
+E. 结肠
+[答案] C
+
+[题目] 147. 丝虫病的防治措施不包括()
+A. 接种疫苗
+B. 治疗患者
+C. 改善卫生习惯
+D. 环境治理
+E. 灭蚊防蚊
+[答案] A
+
+[题目] 148. 布氏姜片吸虫的感染途径是()
+A. 生食淡水蟹
+B. 蚊虫叮咬
+C. 尾蚴经皮肤侵入
+D. 生食淡水鱼
+E. 生食含囊蚴的水生植物(菱角、荸荠等)
+[答案] E
+
+[题目] 149. 诊断蓝氏贾第鞭毛虫病最常用的方法是()
+A. 骨髓穿刺涂片
+B. 夜间采血查微丝蚴
+C. 痰液检查
+D. 粪便涂片查包囊和滋养体
+E. 直肠黏膜活组织检查
+[答案] D
+
+[题目] 150. 丝虫的中间宿主是()
+A. 苍蝇
+B. 白蛉
+C. 跳蚤
+D. 蟑螂
+E. 蚊子
+[答案] E
+
+[题目] 151. 下列节肢动物中,可作为卫氏并殖吸虫中间宿主的是()
+A. 蝇
+B. 溪蟹
+C. 蚊
+D. 虱
+E. 蜱
+[答案] B
+
+[题目] 152. 疟疾典型发作与下列哪一过程直接相关()
+A. 红细胞内期裂殖体成熟、红细胞破裂释放裂殖子
+B. 动合子穿过蚊胃壁
+C. 子孢子侵入肝细胞
+D. 配子体形成
+E. 卵囊释放子孢子
+[答案] A
+
+[题目] 153. 检查溶组织内阿米巴包囊最常用的方法是()
+A. 粪便水洗沉淀法
+B. 乙状结肠镜活组织检查
+C. 生理盐水涂片法
+D. 十二指肠引流法
+E. 碘液染色法
+[答案] E
+
+[题目] 154. 蚤传播的主要疾病是()
+A. 流行性斑疹伤寒
+B. 疟疾
+C. 恙虫病
+D. 鼠疫
+E. 黑热病
+[答案] D
+
+[题目] 155. 有些寄生虫主要在外界营自生生活,但在某种情况下可侵入宿主过寄生生活,这种寄生虫称()
+A. 机会寄生虫
+B. 兼性寄生虫
+C. 永久性寄生虫
+D. 专性寄生虫
+E. 偶然寄生虫
+[答案] B
+
+[题目] 156. 在影响疟疾流行的自然因素中最重要的是()
+A. 植被
+B. 温度
+C. 土壤
+D. 海拔
+E. 阳光
+[答案] B
+
+[题目] 157. 下列关于日本血吸虫生物学描述,错误的是()
+A. 尾蚴为叉尾型尾蚴
+B. 囊蚴为感染期
+C. 需要一个中间宿主
+D. 成虫雌雄异体
+E. 虫卵卵壳上有一侧棘
+[答案] B
+
+[题目] 158. 杜氏利什曼原虫无鞭毛体主要寄生在()
+A. 人体的红细胞内
+B. 人体的巨噬细胞内
+C. 人体的白细胞内
+D. 人体的中性粒细胞内
+E. 中华白蛉的胃内
+[答案] B
+
+[题目] 159. 人兽共患寄生虫病的定义是()
+A. 脊椎动物传给人的寄生虫病
+B. 脊椎动物之间自然传播的寄生虫病
+C. 脊椎动物与人之间自然传播的寄生虫病
+D. 需要人和脊椎动物参与才能完成生活史的寄生虫病
+E. 人传给脊椎动物的寄生虫病
+[答案] C
+
+[题目] 160. 广州管圆线虫病的主要临床表现是()
+A. 象皮肿
+B. 缺铁性贫血
+C. 肝硬化
+D. 嗜酸性粒细胞增多性脑膜炎
+E. 肠梗阻
+[答案] D
+
+[题目] 161. 以下各项对原虫运动特点描述正确的是()
+A. 利什曼原虫的运动方式为伪足运动
+B. 结肠小袋纤毛虫的运动方式为鞭毛运动
+C. 阴道毛滴虫的运动方式为鞭毛运动
+D. 锥虫的运动方式为伪足运动
+E. 阿米巴原虫滋养体的运动方式为鞭毛运动
+[答案] C
+
+[题目] 162. 鞭虫病的并发症包括()
+A. 脑膜炎
+B. 肺炎
+C. 直肠脱垂
+D. 胆道感染
+E. 阑尾炎
+[答案] CE
+
+[题目] 163. 据2014年开始的第三次我国寄生虫病调查的初步结果,哪一类寄生虫病的感染率已大幅下降()
+A. 组织内寄生虫病
+B. 输入性寄生虫病
+C. 土源性肠道寄生虫病
+D. 食源性寄生虫病
+E. 虫媒传播性寄生虫病
+[答案] C
+
+[题目] 164. 寄生虫病的自然疫源性是指()
+A. 仅存在于原始森林中的寄生虫病
+B. 病原体在脊椎动物之间自然传播,人进入疫源地后可被感染
+C. 只有家畜、家禽参与传播的寄生虫病
+D. 病原体必须经昆虫媒介叮咬才能传播
+E. 病原体仅在人群中传播流行
+[答案] B
+
+[题目] 165. 牛带绦虫头节特征是()
+A. 只有小钩
+B. 有棘刺
+C. 有口囊
+D. 无顶突、无小钩,仅 4 个吸盘
+E. 有顶突、小钩
+[答案] D
+
+[题目] 166. 细粒棘球绦虫的终宿主是()
+A. 蛙
+B. 羊、牛
+C. 鼠
+D. 人
+E. 犬、狼等犬科动物
+[答案] E
+
+[题目] 167. 蛔虫最常见的并发症是()
+A. 蛔虫性肠梗阻
+B. 蛔虫性哮喘
+C. 阑尾炎
+D. 胆道蛔虫症
+E. 胰腺炎
+[答案] D
+
+[题目] 168. 预防日本血吸虫病,下列哪项措施是无效的()
+A. 防止食入被虫卵污染的食物
+B. 做好个人防护
+C. 加强粪便管理和水源管理
+D. 控制传染源
+E. 消灭钉螺
+[答案] A
+
+[题目] 169. 寄生虫成虫或有性阶段寄生的宿主称为()
+A. 第二中间宿主
+B. 转续宿主
+C. 保虫宿主
+D. 第一中间宿主
+E. 终宿主
+[答案] E
+
+[题目] 170. 确诊疟疾最常用的方法是()
+A. 血涂片镜检
+B. 骨髓涂片镜检
+C. 血清醛凝试验
+D. 环卵沉淀试验
+E. Western-blot
+[答案] A
+
+[题目] 171. 下面哪种寄生虫病既具有地方流行性又是食源性寄生虫病()
+A. 疟原虫病
+B. 丝虫病
+C. 阴道毛滴虫病
+D. 血吸虫病
+E. 旋毛虫病
+[答案] E
+
+[题目] 172. 旋毛虫病的治疗首选药物是()
+A. 吡喹酮
+B. 奎宁
+C. 阿苯达唑
+D. 氯喹
+E. 甲硝唑
+[答案] C
+
+[题目] 173. 下列因素中与华支睾吸虫的感染有关的是()
+A. 居民与塘水接触,并喜食淡水蟹类
+B. 居民以人粪便养鱼,喜食“鱼生粥”
+C. 居民以人粪便养鱼,并生食福寿螺的习惯
+D. 居民喜生食菱角、茭白等水生植物
+E. 居民生产生活赤脚下水
+[答案] B
+
+[题目] 174. 绦虫成虫的形态特点,正确的是()
+A. 体表有角质层,无吸盘
+B. 背腹扁平、分节,雌雄同体(少数除外)
+C. 全部雌雄异体
+D. 有完整消化道
+E. 虫体不分节
+[答案] B
+
+[题目] 175. 可引起自体内感染的寄生虫是()
+A. 曼氏迭宫绦虫
+B. 十二指肠钩口线虫
+C. 肥胖带绦虫
+D. 链状带绦虫
+E. 犬复孔绦虫
+[答案] D
+
+[题目] 176. 钩虫病的贫血类型属于()
+A. 巨幼细胞性贫血
+B. 溶血性贫血
+C. 失血性贫血
+D. 缺铁性贫血
+E. 再生障碍性贫血
+[答案] D
+
+[题目] 177. 弓形虫在人体内的主要致病阶段是()
+A. 速殖子
+B. 子孢子
+C. 配子体
+D. 裂殖体
+E. 卵囊
+[答案] A
+
+[题目] 178. 华支睾吸虫虫卵的形态特征是()
+A. 桶形、两端有透明栓
+B. 圆形、胚膜具放射状条纹
+C. 椭圆形、卵壳薄、内含多个卵细胞
+D. 芝麻形、有卵盖和肩峰、末端有小疣
+E. 宽椭圆形、卵壳厚、表面凹凸
+[答案] D
+
+[题目] 179. 宿主与寄生虫相互作用,结局不包括()
+A. 宿主清除虫体
+B. 宿主成为带虫者
+C. 寄生虫消灭宿主
+D. 宿主发病
+E. 隐性感染
+[答案] C
+
+[题目] 180. 蛲虫病的治疗药物首选()
+A. 氯喹
+B. 甲硝唑
+C. 青霉素
+D. 吡喹酮
+E. 阿苯达唑
+[答案] E
+
+[题目] 181. 鞭虫的寄生部位是()
+A. 肝脏
+B. 盲肠和阑尾
+C. 小肠
+D. 胃
+E. 结肠
+[答案] B
+
+[题目] 182. 蝇类传播疾病的主要方式是()
+A. 发育繁殖式传播
+B. 生物性传播
+C. 机械性传播
+D. 吸血传播
+E. 经卵传递
+[答案] C
+
+[题目] 183. 新中国成立初期,严重危害我国人民身体健康的五大寄生虫病中不包括()
+A. 黑热病
+B. 锥虫病
+C. 丝虫病
+D. 钩虫病
+E. 血吸虫病
+[答案] B
+
+[题目] 184. 日本血吸虫童虫自皮肤钻入后,移行途中必经过的器官是()
+A. 脾
+B. 肝
+C. 肺
+D. 脑
+E. 肾
+[答案] C
+
+[题目] 185. 链状带绦虫生活史中对人体危害最严重的阶段是()
+A. 孕节
+B. 囊尾蚴
+C. 四钩蚴
+D. 虫卵
+E. 原头蚴
+[答案] B
+
+[题目] 186. 绦虫成虫的营养获取方式是()
+A. 与宿主共生
+B. 吞噬宿主组织
+C. 吸食宿主血液
+D. 经口摄取宿主肠内容物
+E. 经体表吸收宿主消化好的营养物质
+[答案] E
+
+[题目] 187. 寄生虫的幼虫或无性生殖阶段所寄生的宿主是()
+A. 终宿主
+B. 中间宿主
+C. 储蓄宿主
+D. 转续宿主
+E. 保虫宿主
+[答案] B
+
+[题目] 188. 重度鞭虫感染可引起()
+A. 肺囊肿
+B. 象皮肿
+C. 胆管炎
+D. 直肠脱垂和贫血
+E. 癫痫发作
+[答案] D
+
+[题目] 189. 布氏姜片吸虫引起的病变主要累及()
+A. 胆道系统
+B. 十二指肠
+C. 结肠黏膜
+D. 胰腺
+E. 直肠黏膜
+[答案] B
+
+[题目] 190. 下列哪种病原体在昆虫媒介体内既发育又繁殖()
+A. 乙脑病毒
+B. 疟原虫
+C. 似蚓蛔线虫卵
+D. 丝虫幼虫
+E. 阿米巴包囊
+[答案] B
+
+[题目] 191. 蛲虫病难防治,其主要原因是()
+A. 雌虫寿命长
+B. 雌虫产卵量大
+C. 直接经口感染
+D. 虫卵抵抗力强
+E. 容易自体外反复感染
+[答案] E
+
+[题目] 192. 华支睾吸虫成虫寄生于()
+A. 肠系膜静脉
+B. 肺
+C. 小肠
+D. 肝内胆管
+E. 门静脉
+[答案] D
+
+[题目] 193. 马来丝虫的传播媒介是()
+A. 按蚊
+B. 跳蚤
+C. 白蛉
+D. 蝇类
+E. 虱
+[答案] A
+
+[题目] 194. 阴道毛滴虫主要传播途径是()
+A. 经胎盘
+B. 性接触传播
+C. 经媒介昆虫叮咬
+D. 经口
+E. 经皮肤
+[答案] B
+
+[题目] 195. 猪带绦虫成虫的寄生部位是()
+A. 小肠
+B. 脑
+C. 横纹肌
+D. 肝脏
+E. 肺脏
+[答案] A
+
+[题目] 196. 预防棘球蚴病的关键措施是()
+A. 定期为犬驱虫、管理犬粪、防止犬粪污染食物和水源
+B. 不生食淡水鱼虾
+C. 不生食溪蟹、蝲蛄
+D. 灭蚊防蚊
+E. 不生食猪肉
+[答案] A
+
+[题目] 197. 吸虫生活史的共同特点不包括()
+A. 均需两个中间宿主
+B. 成虫多雌雄同体
+C. 第一中间宿主多为淡水螺
+D. 需水环境
+E. 感染阶段多为囊蚴
+[答案] A
+
+[题目] 198. 蛲虫病最典型的临床表现是()
+A. 贫血
+B. 发热
+C. 肛周瘙痒
+D. 腹痛腹泻
+E. 咳嗽
+[答案] C
+
+[题目] 199. 蚊可传播的疾病不包括()
+A. 疟疾
+B. 黑热病
+C. 流行性乙型脑炎
+D. 丝虫病
+E. 登革热
+[答案] B
+
+[题目] 200. 蛔虫成虫致病的主要机制是()
+A. 免疫复合物沉积
+B. 阻塞淋巴管
+C. 吸血导致贫血
+D. 分泌外毒素溶解组织
+E. 掠夺营养及钻孔习性引起并发症
+[答案] E
+
+[题目] 201. 棘球蚴囊壁的生发层可产生()
+A. 角质层
+B. 虫卵
+C. 囊液
+D. 六钩蚴
+E. 原头蚴、生发囊及子囊
+[答案] E
+
+[题目] 202. 寄生虫对宿主的损害不包括()
+A. 毒性作用
+B. 掠夺营养
+C. 宿主代偿增生
+D. 机械性损伤
+E. 超敏反应
+[答案] C
+
+[题目] 203. 间日疟复发的机制主要是()
+A. 迟发型子孢子被激活
+B. 机体免疫力下降
+C. 再次感染疟原虫
+D. 残存红内期疟原虫重新繁殖
+E. 疟原虫发生抗原变异
+[答案] A
+
+[题目] 204. 华支睾吸虫的主要保虫宿主为()
+A. 淡水鱼及淡水虾
+B. 猫、狗
+C. 家禽
+D. 牛、羊
+E. 纹沼螺
+[答案] B
+
+[题目] 205. 诊断脑囊虫病时,有重要意义的临床表现是()
+A. 视力下降
+B. 癫痫发作,颅内压增高和神经精神症状
+C. 皮下游走性结节
+D. 恶心、呕吐和腹泻
+E. 咳嗽和呼吸困难
+[答案] B
+
+[题目] 206. 寄生虫感染的特点不包括()
+A. 带虫者常见
+B. 多寄生现象多见
+C. 儿童感染率较高
+D. 慢性感染多见
+E. 以急性感染为主
+[答案] E
+
+[题目] 207. 影响寄生虫病流行的主要因素不包括()
+A. 植被种类
+B. 地理环境
+C. 光照、雨量
+D. 温度、湿度
+E. 社会制度、经济水平
+[答案] A
+
+[题目] 208. 日本血吸虫虫卵主要沉积在()
+A. 肾
+B. 肝与结肠壁
+C. 脑
+D. 肺
+E. 脾
+[答案] B
+
+[题目] 209. 输血可传播下列哪种原虫病()
+A. 阿米巴痢疾
+B. 滴虫病
+C. 疟疾
+D. 蛔虫病
+E. 贾第虫病
+[答案] C
+
+[题目] 210. 钩虫病最常用的病原学诊断方法是()
+A. 夜间采血查微丝蚴
+B. 粪便直接涂片法
+C. 饱和盐水浮聚法查虫卵
+D. 痰液检查
+E. 肛周透明胶纸法
+[答案] C
+
+[题目] 211. 疟原虫对人体致病的主要阶段是()
+A. 红细胞内期
+B. 配子体
+C. 子孢子
+D. 红细胞外期
+E. 动合子
+[答案] A
+
+[题目] 212. 从患者粪便中能查到华支睾吸虫的()
+A. 虫卵
+B. 尾蚴
+C. 囊蚴
+D. 毛蚴
+E. 胞蚴
+[答案] A
+
+[题目] 213. 寄生虫病流行的三个基本环节是()
+A. 传染源、媒介、宿主
+B. 传染源、保虫宿主、易感人群
+C. 病原体、媒介、易感人群
+D. 传染源、传播途径、易感人群
+E. 病原体、传染源、传播途径
+[答案] D
+
+[题目] 214. 医学原虫属于()
+A. 节肢动物
+B. 真菌
+C. 单细胞真核生物
+D. 细菌
+E. 多细胞蠕虫
+[答案] C
+
+[题目] 215. 蛔虫的感染阶段是()
+A. 幼虫
+B. 囊包蚴
+C. 丝状蚴
+D. 感染性虫卵
+E. 成虫
+[答案] D
+
+[题目] 216. 治疗各类绦虫病常用首选药物()
+A. 甲硝唑
+B. 氯喹
+C. 乙胺嗪
+D. 氯雷他定
+E. 吡喹酮
+[答案] E
+
+[题目] 217. 脑囊尾蚴病的治疗原则是()
+A. 单用吡喹酮即可
+B. 首选氯喹
+C. 吡喹酮或阿苯达唑抗虫,并辅以脱水降颅压等对症处理
+D. 首选甲硝唑
+E. 必须立即手术摘除病灶
+[答案] C
+
+[题目] 218. 卫氏并殖吸虫的第一中间宿主是()
+A. 川卷螺
+B. 豆螺
+C. 拟钉螺
+D. 钉螺
+E. 扁卷螺
+[答案] A
+
+[题目] 219. 卫氏并殖吸虫的第一中间宿主和第二中间宿主分别是()
+A. 拟钉螺;石蟹
+B. 豆螺;淡水鱼虾
+C. 椎实螺;淡水虾
+D. 钉螺;淡水鱼
+E. 川卷螺;蝲蛄
+[答案] E
+
+[题目] 220. 刚地弓形虫的终宿主是()（试卷中重复出现）
+A. 食草动物
+B. 猫科动物
+C. 爬行动物
+D. 啮齿类动物
+E. 人
+[答案] B
+</script><script>
+const EMBEDDED_BANK_SELECTOR = ".embedded-question-bank";
+const DEFAULT_SUBJECT_ID = "embedded-parasitology";
+const ALL_CHAPTER_ID = "__all__";
+const DEFAULT_CHAPTER_NAME = "未分章节";
+
+const STORAGE_KEYS = {
+  library: "offlineQuiz.library.v2",
+  progress: "offlineQuiz.progress.v2",
+};
+
+const LEGACY_KEYS = {
+  questions: "bioQuiz.questions",
+  progress: "bioQuiz.progress",
+  settings: "bioQuiz.settings",
+};
+
+const RETIRED_BUILT_IN_SUBJECT_IDS = new Set([
+  "embedded-biochemistry",
+  "embedded-psychology",
+  "embedded-regional-anatomy",
+  "embedded-regional-anatomy-with-analysis",
+  "embedded-psychology-all",
+  "embedded-maogai",
+]);
+const RETIRED_BUILT_IN_SOURCE_NAMES = new Set([
+  "1.txt",
+  "2.txt",
+  "局解选择题_单选完整版.txt",
+  "局解选择题_673道带解析.txt",
+  "心理学选择题_全部_导入版.txt",
+  "毛概选择题_导入版.txt",
+]);
+const RETIRED_BUILT_IN_NAMES = new Set(["生物化学", "医学心理学", "局解", "局解（带解析）", "心理学", "毛概"]);
+const EMBEDDED_PROGRESS_VERSIONS = {
+  "embedded-xi-ai-blank-choice": "2026-06-25-shuffled-options",
+};
+
+const state = {
+  subjects: {},
+  currentSubjectId: "",
+  suppressedSubjectIds: [],
+  currentChapterId: ALL_CHAPTER_ID,
+  allQuestions: [],
+  visibleQuestions: [],
+  subjectProgress: null,
+  mode: "all",
+  index: 0,
+  shuffled: false,
+  autoNextTimer: 0,
+  touchStart: null,
+};
+
+const els = {
+  appTitle: document.querySelector("#appTitle"),
+  subjectSelect: document.querySelector("#subjectSelect"),
+  chapterSelect: document.querySelector("#chapterSelect"),
+  totalCount: document.querySelector("#totalCount"),
+  doneCount: document.querySelector("#doneCount"),
+  accuracy: document.querySelector("#accuracy"),
+  questionType: document.querySelector("#questionType"),
+  questionPosition: document.querySelector("#questionPosition"),
+  questionSlider: document.querySelector("#questionSlider"),
+  questionPanel: document.querySelector("#questionPanel"),
+  questionText: document.querySelector("#questionText"),
+  options: document.querySelector("#options"),
+  submitButton: document.querySelector("#submitButton"),
+  answerPanel: document.querySelector("#answerPanel"),
+  answerLine: document.querySelector("#answerLine"),
+  explanation: document.querySelector("#explanation"),
+  progressBar: document.querySelector("#progressBar"),
+  prevButton: document.querySelector("#prevButton"),
+  nextButton: document.querySelector("#nextButton"),
+  starButton: document.querySelector("#starButton"),
+  slashButton: document.querySelector("#slashButton"),
+  answerCardButton: document.querySelector("#answerCardButton"),
+  answerCardDialog: document.querySelector("#answerCardDialog"),
+  answerCardGrid: document.querySelector("#answerCardGrid"),
+  settingsButton: document.querySelector("#settingsButton"),
+  settingsDialog: document.querySelector("#settingsDialog"),
+  subjectNameInput: document.querySelector("#subjectNameInput"),
+  fileInput: document.querySelector("#fileInput"),
+  resetProgressButton: document.querySelector("#resetProgressButton"),
+  resetChapterProgressButton: document.querySelector("#resetChapterProgressButton"),
+  exportModifiedButton: document.querySelector("#exportModifiedButton"),
+  loadDefaultButton: document.querySelector("#loadDefaultButton"),
+  deleteSubjectButton: document.querySelector("#deleteSubjectButton"),
+  parseHint: document.querySelector("#parseHint"),
+  optionTemplate: document.querySelector("#optionTemplate"),
+  modeTabs: Array.from(document.querySelectorAll(".mode-tab")),
+};
+
+function normalizeText(text) {
+  return text.replace(/\uFEFF/g, "").replace(/\r\n?/g, "\n").replace(/[：﹕]/g, ":");
+}
+
+function cleanLine(line) {
+  return line.trim().replace(/\s+/g, " ");
+}
+
+function normalizeChapterName(name) {
+  return cleanLine(name || "").replace(/[<>:"/\\|?*]/g, "") || DEFAULT_CHAPTER_NAME;
+}
+
+function parseChapterMarker(line) {
+  const bracketMatch = line.match(/^\[(?:章节|章|Chapter)\]\s*(.+)$/i);
+  if (bracketMatch) return normalizeChapterName(bracketMatch[1]);
+
+  const markdownMatch = line.match(/^#{1,3}\s+(.+)$/);
+  if (markdownMatch) return normalizeChapterName(markdownMatch[1]);
+
+  return "";
+}
+
+function parseBlankChoiceBank(rawText) {
+  const trimmed = rawText.trim();
+  if (!trimmed.startsWith("{")) return null;
+
+  try {
+    const bank = JSON.parse(trimmed);
+    if (bank.format !== "blank-choice-v1" || !Array.isArray(bank.questions)) return null;
+    return bank.questions
+      .map((question, index) => {
+        const number = Number(question.number) || index + 1;
+        const text = cleanLine(question.question || "");
+        const blanks = Array.isArray(question.blanks)
+          ? question.blanks
+              .map((blank, blankIndex) => ({
+                id: blank.id || `b${blankIndex + 1}`,
+                answer: cleanLine(blank.answer || ""),
+                options: Array.isArray(blank.options)
+                  ? blank.options
+                      .map((option) => ({
+                        key: cleanLine(option.key || ""),
+                        text: cleanLine(option.text || ""),
+                      }))
+                      .filter((option) => option.key && option.text)
+                  : [],
+              }))
+              .filter((blank) => blank.answer && blank.options.length)
+          : [];
+
+        if (!text) return null;
+        return {
+          id: question.id || `blank-choice-${number}-${hashText(text)}`,
+          kind: "blank-choice",
+          type: blanks.length ? "填空选择题" : "理解题",
+          chapter: normalizeChapterName(question.chapter || "习思想-ai出题版"),
+          number,
+          question: text,
+          blanks,
+          options: [],
+          answer: blanks.map((blank) => blank.answer).join("；"),
+          explanation: question.explanation || "",
+        };
+      })
+      .filter(Boolean);
+  } catch {
+    return null;
+  }
+}
+
+function parseQuestions(rawText) {
+  const blankChoiceQuestions = parseBlankChoiceBank(rawText);
+  if (blankChoiceQuestions) return blankChoiceQuestions;
+
+  const text = normalizeText(rawText);
+  const lines = text.split("\n");
+  const questions = [];
+  let currentType = "练习题";
+  let currentChapter = DEFAULT_CHAPTER_NAME;
+  let current = null;
+  let section = null;
+
+  const commitQuestion = () => {
+    if (!current) return;
+    current.question = cleanLine(current.question);
+    current.answer = current.answer.replace(/\s+/g, "").toUpperCase();
+    current.explanation = current.explanation.trim();
+    current.options = current.options.filter((option) => option.text.trim());
+    if (current.question && current.answer && current.options.length > 0) {
+      current.id = `${current.type}-${current.number || questions.length + 1}-${hashText(
+        current.question,
+      )}`;
+      questions.push(current);
+    }
+    current = null;
+  };
+
+  for (const originalLine of lines) {
+    const line = originalLine.trim();
+    if (!line) continue;
+
+    const chapterName = parseChapterMarker(line);
+    if (chapterName) {
+      commitQuestion();
+      currentChapter = chapterName;
+      section = null;
+      continue;
+    }
+
+    const typeMatch = line.match(/^\[(.+题)\]$/);
+    if (typeMatch && !/题目|答案|解析/.test(typeMatch[1])) {
+      commitQuestion();
+      currentType = typeMatch[1];
+      section = null;
+      continue;
+    }
+
+    const questionMatch = line.match(/^\[题目\]\s*(.*)$/);
+    if (questionMatch) {
+      commitQuestion();
+      const title = questionMatch[1].trim();
+      const numberMatch = title.match(/^(\d+)[.、]\s*(.*)$/);
+      current = {
+        id: "",
+        type: currentType,
+        chapter: currentChapter,
+        number: numberMatch ? Number(numberMatch[1]) : questions.length + 1,
+        question: numberMatch ? numberMatch[2] : title,
+        options: [],
+        answer: "",
+        explanation: "",
+      };
+      section = "question";
+      continue;
+    }
+
+    if (!current) continue;
+
+    const answerMatch = line.match(/^\[答案\]\s*(.*)$/);
+    if (answerMatch) {
+      current.answer = answerMatch[1].trim();
+      section = "answer";
+      continue;
+    }
+
+    const explanationMatch = line.match(/^\[解析\]\s*(.*)$/);
+    if (explanationMatch) {
+      current.explanation = explanationMatch[1].trim();
+      section = "explanation";
+      continue;
+    }
+
+    const optionMatch = line.match(/^([A-Z])\s*[:.、]\s*(.*)$/i);
+    if (optionMatch) {
+      current.options.push({
+        key: optionMatch[1].toUpperCase(),
+        text: optionMatch[2].trim(),
+      });
+      section = "options";
+      continue;
+    }
+
+    if (section === "question") {
+      current.question = `${current.question} ${line}`.trim();
+    } else if (section === "answer") {
+      current.answer += line;
+    } else if (section === "explanation") {
+      current.explanation = `${current.explanation}\n${line}`.trim();
+    } else if (section === "options" && current.options.length) {
+      const lastOption = current.options[current.options.length - 1];
+      lastOption.text = `${lastOption.text} ${line}`.trim();
+    }
+  }
+
+  commitQuestion();
+  return questions;
+}
+
+function hashText(input) {
+  let hash = 5381;
+  for (let i = 0; i < input.length; i += 1) {
+    hash = (hash * 33) ^ input.charCodeAt(i);
+  }
+  return (hash >>> 0).toString(36);
+}
+
+function loadJson(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    els.parseHint.textContent = `保存失败：${error.message}`;
+    return false;
+  }
+}
+
+function removeStorageItem(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Ignore storage cleanup failures; the app can still run with the current page data.
+  }
+}
+
+async function decodeTextFile(file) {
+  const buffer = await file.arrayBuffer();
+  const candidates = [
+    ["utf-8", true],
+    ["gb18030", false],
+    ["gbk", false],
+  ];
+
+  for (const [encoding, fatal] of candidates) {
+    try {
+      const decoded = new TextDecoder(encoding, { fatal }).decode(buffer);
+      if (looksLikeQuestionBank(decoded)) return decoded;
+    } catch {
+      continue;
+    }
+  }
+
+  return new TextDecoder("utf-8").decode(buffer);
+}
+
+function looksLikeQuestionBank(text) {
+  const sample = text.slice(0, 4000);
+  return /\[题目\]|\[答案\]|\[解析\]/.test(sample) && !sample.includes("\uFFFD");
+}
+
+function guessSubjectName(fileName) {
+  return (fileName || "")
+    .replace(/\.[^.]+$/, "")
+    .replace(/^\d+$/, "")
+    .replace(/[_-]+/g, " ")
+    .trim();
+}
+
+function normalizeSubjectName(name) {
+  return cleanLine(name || "").replace(/[<>:"/\\|?*]/g, "");
+}
+
+function makeSubjectId(name) {
+  return `subject-${Date.now().toString(36)}-${hashText(name).slice(0, 6)}`;
+}
+
+function createSubject({ id, name, sourceName, text, origin = "imported" }) {
+  const questions = parseQuestions(text);
+  if (!questions.length) {
+    throw new Error("没有识别到题目，请检查 txt 格式");
+  }
+  const chapterCount = new Set(questions.map((question) => question.chapter)).size;
+
+  return {
+    id,
+    name: normalizeSubjectName(name) || "未命名学科",
+    sourceName: sourceName || "本地题库",
+    text,
+    questionCount: questions.length,
+    chapterCount,
+    origin,
+    updatedAt: Date.now(),
+  };
+}
+
+function readEmbeddedSubjects() {
+  return Array.from(document.querySelectorAll(EMBEDDED_BANK_SELECTOR))
+    .map((node, index) => {
+      const text = node.textContent.trim();
+      if (!text) return null;
+      const name = normalizeSubjectName(node.dataset.subjectName) || `内置题库 ${index + 1}`;
+      return createSubject({
+        id: node.dataset.subjectId || `embedded-${hashText(name)}`,
+        name,
+        sourceName: node.dataset.sourceName || `${name}.txt`,
+        text,
+        origin: "embedded",
+      });
+    })
+    .filter(Boolean);
+}
+
+function isSubjectSuppressed(subjectId) {
+  return state.suppressedSubjectIds.includes(subjectId);
+}
+
+function suppressSubjectId(subjectId) {
+  if (!subjectId || isSubjectSuppressed(subjectId)) return false;
+  state.suppressedSubjectIds.push(subjectId);
+  return true;
+}
+
+function unsuppressSubjectId(subjectId) {
+  const before = state.suppressedSubjectIds.length;
+  state.suppressedSubjectIds = state.suppressedSubjectIds.filter((id) => id !== subjectId);
+  return state.suppressedSubjectIds.length !== before;
+}
+
+function loadLibrary() {
+  const library = loadJson(STORAGE_KEYS.library, null);
+  state.subjects = library?.subjects || {};
+  state.currentSubjectId = library?.currentSubjectId || "";
+  state.suppressedSubjectIds = Array.isArray(library?.suppressedSubjectIds)
+    ? library.suppressedSubjectIds
+    : [];
+
+  let changed = pruneRetiredBuiltInSubjects();
+  changed = pruneStaleEmbeddedSubjects() || changed;
+  changed = installEmbeddedSubjects(false) || changed;
+  changed = migrateLegacySubject() || changed;
+
+  if (!state.currentSubjectId || !state.subjects[state.currentSubjectId]) {
+    state.currentSubjectId =
+      state.subjects[DEFAULT_SUBJECT_ID]?.id || Object.keys(state.subjects)[0] || "";
+    changed = true;
+  }
+
+  if (changed) saveLibrary();
+}
+
+function clearLegacyQuestionBankStorage() {
+  removeStorageItem(LEGACY_KEYS.questions);
+  removeStorageItem(LEGACY_KEYS.progress);
+  removeStorageItem(LEGACY_KEYS.settings);
+}
+
+function isRetiredBuiltInSubject(subjectId, subject) {
+  const name = normalizeSubjectName(subject?.name || "");
+  const sourceName = subject?.sourceName || "";
+
+  if (RETIRED_BUILT_IN_SUBJECT_IDS.has(subjectId)) return true;
+  if (RETIRED_BUILT_IN_SOURCE_NAMES.has(sourceName)) return true;
+  if ((subject?.origin === "embedded" || subject?.origin === "legacy") && RETIRED_BUILT_IN_NAMES.has(name)) {
+    return true;
+  }
+  return name === "医学心理学" && subject?.questionCount === 290;
+}
+
+function isRetiredLegacyBank(savedBank) {
+  if (!savedBank?.text) return false;
+
+  const sourceName = savedBank.sourceName || "";
+  const name = normalizeSubjectName(guessSubjectName(sourceName));
+
+  if (sourceName === "默认题库") return true;
+  if (RETIRED_BUILT_IN_SOURCE_NAMES.has(sourceName)) return true;
+  if (RETIRED_BUILT_IN_NAMES.has(name)) return true;
+
+  try {
+    return name === "医学心理学" && parseQuestions(savedBank.text).length === 290;
+  } catch {
+    return false;
+  }
+}
+
+function pruneProgressForSubjects(subjectIds) {
+  if (!subjectIds.length) return false;
+
+  const store = loadProgressStore();
+  let changed = false;
+  for (const subjectId of subjectIds) {
+    if (!store[subjectId]) continue;
+    delete store[subjectId];
+    changed = true;
+  }
+  if (changed) saveJson(STORAGE_KEYS.progress, store);
+  return changed;
+}
+
+function pruneRetiredBuiltInSubjects() {
+  const removedIds = [];
+  for (const [subjectId, subject] of Object.entries(state.subjects)) {
+    if (!isRetiredBuiltInSubject(subjectId, subject)) continue;
+    delete state.subjects[subjectId];
+    removedIds.push(subjectId);
+  }
+
+  const beforeSuppressed = state.suppressedSubjectIds.length;
+  state.suppressedSubjectIds = state.suppressedSubjectIds.filter(
+    (id) => !RETIRED_BUILT_IN_SUBJECT_IDS.has(id),
+  );
+
+  if (removedIds.includes(state.currentSubjectId)) {
+    state.currentSubjectId = "";
+  }
+
+  const legacyBank = loadJson(LEGACY_KEYS.questions, null);
+  const removedLegacy = isRetiredLegacyBank(legacyBank);
+  if (removedLegacy) {
+    clearLegacyQuestionBankStorage();
+  }
+
+  const removedProgress = pruneProgressForSubjects(removedIds);
+
+  return (
+    removedIds.length > 0 ||
+    beforeSuppressed !== state.suppressedSubjectIds.length ||
+    removedLegacy ||
+    removedProgress
+  );
+}
+
+function pruneStaleEmbeddedSubjects() {
+  const embeddedIds = new Set(readEmbeddedSubjects().map((subject) => subject.id));
+  let changed = false;
+  for (const [subjectId, subject] of Object.entries(state.subjects)) {
+    if (subject.origin !== "embedded" || embeddedIds.has(subjectId)) continue;
+    delete state.subjects[subjectId];
+    changed = true;
+  }
+
+  const before = state.suppressedSubjectIds.length;
+  state.suppressedSubjectIds = state.suppressedSubjectIds.filter((id) => embeddedIds.has(id));
+  return changed || before !== state.suppressedSubjectIds.length;
+}
+
+function installEmbeddedSubjects(forceReset) {
+  let changed = false;
+  for (const subject of readEmbeddedSubjects()) {
+    if (forceReset) {
+      changed = unsuppressSubjectId(subject.id) || changed;
+    } else if (isSubjectSuppressed(subject.id)) {
+      continue;
+    }
+
+    const existing = state.subjects[subject.id];
+    if (forceReset || !existing || existing.origin === "embedded") {
+      state.subjects[subject.id] = {
+        ...subject,
+        updatedAt: existing?.updatedAt || subject.updatedAt,
+      };
+      changed = true;
+    }
+  }
+  return changed;
+}
+
+function migrateLegacySubject() {
+  const savedBank = loadJson(LEGACY_KEYS.questions, null);
+  if (isRetiredLegacyBank(savedBank)) {
+    clearLegacyQuestionBankStorage();
+    return false;
+  }
+  if (!savedBank?.text || savedBank.sourceName === "默认题库") return false;
+
+  const legacyId = `legacy-${hashText(savedBank.sourceName + savedBank.text)}`;
+  if (isSubjectSuppressed(legacyId)) return false;
+  if (state.subjects[legacyId]) return false;
+
+  const name = guessSubjectName(savedBank.sourceName) || "导入题库";
+  try {
+    state.subjects[legacyId] = createSubject({
+      id: legacyId,
+      name,
+      sourceName: savedBank.sourceName,
+      text: savedBank.text,
+      origin: "legacy",
+    });
+
+    const legacyProgress = loadJson(LEGACY_KEYS.progress, null);
+    const legacySettings = loadJson(LEGACY_KEYS.settings, {});
+    if (legacyProgress) {
+      const store = loadJson(STORAGE_KEYS.progress, {});
+      store[legacyId] = {
+        questions: legacyProgress,
+        positions: {},
+        mode: legacySettings.mode || "all",
+        chapter: ALL_CHAPTER_ID,
+        shuffled: Boolean(legacySettings.shuffled),
+      };
+      saveJson(STORAGE_KEYS.progress, store);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function saveLibrary() {
+  return saveJson(STORAGE_KEYS.library, {
+    subjects: state.subjects,
+    currentSubjectId: state.currentSubjectId,
+    suppressedSubjectIds: state.suppressedSubjectIds,
+  });
+}
+
+function loadProgressStore() {
+  return loadJson(STORAGE_KEYS.progress, {});
+}
+
+function saveCurrentProgress() {
+  if (!state.currentSubjectId || !state.subjectProgress) return;
+  const store = loadProgressStore();
+  store[state.currentSubjectId] = state.subjectProgress;
+  saveJson(STORAGE_KEYS.progress, store);
+}
+
+function getSubjectProgress(subjectId) {
+  const store = loadProgressStore();
+  if (!store[subjectId]) {
+    store[subjectId] = {
+      questions: {},
+      questionEdits: {},
+      positions: {},
+      mode: "all",
+      chapter: ALL_CHAPTER_ID,
+      shuffled: false,
+      embeddedProgressVersion: EMBEDDED_PROGRESS_VERSIONS[subjectId] || "",
+    };
+    saveJson(STORAGE_KEYS.progress, store);
+  } else {
+    const expectedVersion = EMBEDDED_PROGRESS_VERSIONS[subjectId] || "";
+    if (expectedVersion && store[subjectId].embeddedProgressVersion !== expectedVersion) {
+      store[subjectId] = {
+        ...store[subjectId],
+        questions: {},
+        positions: {},
+        mode: "all",
+        chapter: ALL_CHAPTER_ID,
+        shuffled: false,
+        embeddedProgressVersion: expectedVersion,
+      };
+    }
+    store[subjectId].questions ||= {};
+    store[subjectId].questionEdits ||= {};
+    store[subjectId].positions ||= {};
+    store[subjectId].mode ||= "all";
+    store[subjectId].chapter ||= ALL_CHAPTER_ID;
+    store[subjectId].shuffled = Boolean(store[subjectId].shuffled);
+    saveJson(STORAGE_KEYS.progress, store);
+  }
+  return store[subjectId];
+}
+
+function applyQuestionEdits(questions) {
+  return applyEditsToQuestions(questions, state.subjectProgress?.questionEdits || {});
+}
+
+function applyEditsToQuestions(questions, edits) {
+  return questions.map((question) => ({
+    ...question,
+    question:
+      typeof edits[question.id] === "string"
+        ? edits[question.id]
+        : edits[question.id]?.question || question.question,
+    options: (question.options || []).map((option) => ({
+      ...option,
+      text: edits[question.id]?.options?.[option.key] || option.text,
+    })),
+  }));
+}
+
+function editedQuestionValue(questionId) {
+  const edit = state.subjectProgress?.questionEdits?.[questionId];
+  if (typeof edit === "string") {
+    return {
+      question: edit,
+      options: {},
+    };
+  }
+  return {
+    question: edit?.question || "",
+    options: edit?.options || {},
+  };
+}
+
+function getQuestionProgress(questionId) {
+  if (!state.subjectProgress.questions[questionId]) {
+    state.subjectProgress.questions[questionId] = {
+      selected: [],
+      answered: false,
+      correct: false,
+      starred: false,
+      slashed: false,
+    };
+  }
+  return state.subjectProgress.questions[questionId];
+}
+
+function currentSubject() {
+  return state.subjects[state.currentSubjectId];
+}
+
+function currentQuestion() {
+  return state.visibleQuestions[state.index];
+}
+
+function isBlankChoiceQuestion(question) {
+  return question?.kind === "blank-choice";
+}
+
+function isMultiQuestion(question) {
+  if (isBlankChoiceQuestion(question)) return false;
+  return question.type.includes("多选") || question.answer.length > 1;
+}
+
+function isCorrectSelection(question, selected) {
+  const expected = [...question.answer].sort().join("");
+  const actual = [...selected].sort().join("");
+  return expected === actual;
+}
+
+function ensureBlankProgress(question, progress) {
+  if (!isBlankChoiceQuestion(question)) return progress;
+  progress.blankSelections ||= {};
+  if (!question.blanks.length) {
+    progress.activeBlankId = "";
+    progress.answered = false;
+    progress.correct = false;
+    return progress;
+  }
+  if (!progress.activeBlankId || !question.blanks.some((blank) => blank.id === progress.activeBlankId)) {
+    progress.activeBlankId = question.blanks[0]?.id || "";
+  }
+  progress.answered = question.blanks.every((blank) => progress.blankSelections[blank.id]?.answered);
+  progress.correct =
+    question.blanks.length > 0 &&
+    question.blanks.every((blank) => progress.blankSelections[blank.id]?.correct);
+  return progress;
+}
+
+function isQuestionAnswered(question, progress) {
+  if (!progress) return false;
+  return isBlankChoiceQuestion(question) ? Boolean(ensureBlankProgress(question, progress).answered) : progress.answered;
+}
+
+function isQuestionCorrect(question, progress) {
+  if (!progress) return false;
+  return isBlankChoiceQuestion(question) ? Boolean(ensureBlankProgress(question, progress).correct) : progress.correct;
+}
+
+function isQuestionSlashed(question) {
+  return Boolean(state.subjectProgress?.questions?.[question.id]?.slashed);
+}
+
+function subjectList() {
+  return Object.values(state.subjects).sort((a, b) => {
+    if (a.origin === "embedded" && b.origin !== "embedded") return -1;
+    if (a.origin !== "embedded" && b.origin === "embedded") return 1;
+    return a.name.localeCompare(b.name, "zh-Hans-CN");
+  });
+}
+
+function chapterList() {
+  const counts = new Map();
+  for (const question of state.allQuestions) {
+    const chapter = question.chapter || DEFAULT_CHAPTER_NAME;
+    counts.set(chapter, (counts.get(chapter) || 0) + 1);
+  }
+  return [...counts.entries()].map(([name, count]) => ({
+    id: hashText(name),
+    name,
+    count,
+  }));
+}
+
+function selectedChapter() {
+  return chapterList().find((chapter) => chapter.id === state.currentChapterId) || null;
+}
+
+function validChapterId(chapterId) {
+  if (chapterId === ALL_CHAPTER_ID) return ALL_CHAPTER_ID;
+  return chapterList().some((chapter) => chapter.id === chapterId) ? chapterId : ALL_CHAPTER_ID;
+}
+
+function currentChapterQuestions() {
+  const chapter = selectedChapter();
+  if (!chapter) return [...state.allQuestions];
+  return state.allQuestions.filter((question) => hashText(question.chapter || DEFAULT_CHAPTER_NAME) === chapter.id);
+}
+
+function positionKey() {
+  return `${state.mode}:${state.currentChapterId || ALL_CHAPTER_ID}`;
+}
+
+function savePosition() {
+  if (!state.subjectProgress) return;
+  const question = currentQuestion();
+  state.subjectProgress.mode = state.mode;
+  state.subjectProgress.chapter = state.currentChapterId;
+  state.subjectProgress.shuffled = state.shuffled;
+  if (question) {
+    state.subjectProgress.positions[positionKey()] = {
+      questionId: question.id,
+      index: state.index,
+    };
+  }
+  saveCurrentProgress();
+}
+
+function selectSubject(subjectId) {
+  if (!state.subjects[subjectId]) {
+    if (subjectList().length === 0) renderEmptyLibrary();
+    return;
+  }
+  savePosition();
+  state.currentSubjectId = subjectId;
+  saveLibrary();
+
+  const subject = currentSubject();
+  state.subjectProgress = getSubjectProgress(subjectId);
+  state.allQuestions = applyQuestionEdits(parseQuestions(subject.text));
+  state.mode = state.subjectProgress.mode || "all";
+  state.currentChapterId = validChapterId(state.subjectProgress.chapter || ALL_CHAPTER_ID);
+  state.shuffled = false;
+  state.index = 0;
+
+  renderSubjectSelect();
+  renderChapterSelect();
+  updateTitle();
+  updateModeTabs();
+  updateAnswerCardButton();
+  rebuildVisibleQuestions({ useSavedPosition: true });
+  const chapters = chapterList();
+  els.parseHint.textContent = `${subject.name}：${subject.questionCount} 题，${chapters.length} 章`;
+}
+
+function rebuildVisibleQuestions({
+  preferredQuestionId = "",
+  fallbackIndex = state.index,
+  useSavedPosition = false,
+} = {}) {
+  let questions = currentChapterQuestions();
+  if (state.mode === "slashed") {
+    questions = questions.filter((question) => isQuestionSlashed(question));
+  } else {
+    questions = questions.filter((question) => !isQuestionSlashed(question));
+  }
+  if (state.mode === "wrong") {
+    questions = questions.filter((question) => {
+      const progress = state.subjectProgress.questions[question.id];
+      return isQuestionAnswered(question, progress) && !isQuestionCorrect(question, progress);
+    });
+  } else if (state.mode === "starred") {
+    questions = questions.filter((question) => state.subjectProgress.questions[question.id]?.starred);
+  }
+
+  if (state.shuffled) {
+    questions.sort((a, b) => hashText(`${b.id}-shuffle`) - hashText(`${a.id}-shuffle`));
+  }
+
+  state.visibleQuestions = questions;
+
+  let nextIndex = -1;
+  if (preferredQuestionId) {
+    nextIndex = questions.findIndex((question) => question.id === preferredQuestionId);
+  }
+
+  if (nextIndex < 0 && useSavedPosition) {
+    const saved =
+      state.subjectProgress.positions[positionKey()] ||
+      (state.currentChapterId === ALL_CHAPTER_ID ? state.subjectProgress.positions[state.mode] : null);
+    if (saved?.questionId) {
+      nextIndex = questions.findIndex((question) => question.id === saved.questionId);
+    }
+    if (nextIndex < 0 && Number.isInteger(saved?.index)) {
+      nextIndex = saved.index;
+    }
+  }
+
+  if (nextIndex < 0) nextIndex = fallbackIndex;
+  state.index = Math.max(0, Math.min(nextIndex, Math.max(questions.length - 1, 0)));
+  render();
+  savePosition();
+}
+
+function updateTitle() {
+  const subject = currentSubject();
+  const title = subject?.name || "离线刷题";
+  els.appTitle.textContent = title;
+  document.title = `${title}刷题`;
+}
+
+function renderSubjectSelect() {
+  els.subjectSelect.innerHTML = "";
+  for (const subject of subjectList()) {
+    const option = document.createElement("option");
+    option.value = subject.id;
+    const chapterText = subject.chapterCount > 1 ? ` / ${subject.chapterCount}章` : "";
+    option.textContent = `${subject.name}（${subject.questionCount}题${chapterText}）`;
+    option.selected = subject.id === state.currentSubjectId;
+    els.subjectSelect.appendChild(option);
+  }
+  els.deleteSubjectButton.disabled = subjectList().length === 0;
+}
+
+function renderChapterSelect() {
+  els.chapterSelect.innerHTML = "";
+
+  const allOption = document.createElement("option");
+  allOption.value = ALL_CHAPTER_ID;
+  allOption.textContent = `全部章节（${state.allQuestions.length}题）`;
+  allOption.selected = state.currentChapterId === ALL_CHAPTER_ID;
+  els.chapterSelect.appendChild(allOption);
+
+  for (const chapter of chapterList()) {
+    const option = document.createElement("option");
+    option.value = chapter.id;
+    option.textContent = `${chapter.name}（${chapter.count}题）`;
+    option.selected = chapter.id === state.currentChapterId;
+    els.chapterSelect.appendChild(option);
+  }
+}
+
+function renderEmptyLibrary(message = "没有可用题库，请在设置中导入 txt 文件。") {
+  state.currentSubjectId = "";
+  state.currentChapterId = ALL_CHAPTER_ID;
+  state.allQuestions = [];
+  state.visibleQuestions = [];
+  state.subjectProgress = null;
+  state.index = 0;
+
+  updateTitle();
+  renderSubjectSelect();
+  renderChapterSelect();
+  renderStats();
+
+  els.options.innerHTML = "";
+  els.questionType.textContent = "暂无题库";
+  els.questionPosition.textContent = "0 / 0";
+  els.questionText.textContent = message;
+  els.answerPanel.hidden = true;
+  els.submitButton.hidden = true;
+  els.progressBar.style.width = "0%";
+  els.questionSlider.min = "0";
+  els.questionSlider.max = "0";
+  els.questionSlider.value = "0";
+  els.questionSlider.disabled = true;
+  els.prevButton.disabled = true;
+  els.nextButton.disabled = true;
+  els.starButton.disabled = true;
+  els.slashButton.disabled = true;
+  els.answerCardButton.disabled = true;
+}
+
+function answerCardState(question) {
+  const progress = state.subjectProgress?.questions?.[question.id];
+  if (!isQuestionAnswered(question, progress)) return "pending";
+  return isQuestionCorrect(question, progress) ? "correct" : "wrong";
+}
+
+function renderAnswerCard() {
+  els.answerCardGrid.innerHTML = "";
+  state.visibleQuestions.forEach((question, index) => {
+    const button = document.createElement("button");
+    const status = answerCardState(question);
+    button.className = "answer-card-item";
+    button.type = "button";
+    button.textContent = String(index + 1);
+    button.classList.toggle("is-current", index === state.index);
+    button.classList.toggle("is-correct", status === "correct");
+    button.classList.toggle("is-wrong", status === "wrong");
+    button.addEventListener("click", () => {
+      els.answerCardDialog.close();
+      jumpToQuestion(index);
+    });
+    els.answerCardGrid.appendChild(button);
+  });
+}
+
+function renderBlankQuestionText(question, progress, memorize) {
+  els.questionText.classList.add("blank-question-text");
+  els.questionText.innerHTML = "";
+
+  const pattern = /（([^）]+)）/g;
+  let lastIndex = 0;
+  let blankIndex = 0;
+  let match = pattern.exec(question.question);
+
+  while (match) {
+    els.questionText.append(document.createTextNode(question.question.slice(lastIndex, match.index)));
+    const blank = question.blanks[blankIndex];
+    if (blank) {
+      const stateForBlank = progress.blankSelections?.[blank.id];
+      const button = document.createElement("button");
+      button.className = "blank-choice";
+      button.type = "button";
+      button.dataset.blankId = blank.id;
+      button.classList.toggle("is-active", progress.activeBlankId === blank.id);
+      if (memorize || stateForBlank?.correct) {
+        button.classList.add("is-correct");
+      } else if (stateForBlank?.answered && !stateForBlank.correct) {
+        button.classList.add("is-wrong");
+      }
+      const selectedOption = blank.options.find((option) => option.key === stateForBlank?.selected);
+      button.textContent =
+        memorize || stateForBlank?.correct
+          ? blank.answer
+          : stateForBlank?.answered
+            ? selectedOption?.text || `空${blankIndex + 1}`
+            : `空${blankIndex + 1}`;
+      button.addEventListener("click", () => {
+        progress.activeBlankId = blank.id;
+        saveCurrentProgress();
+        render();
+      });
+      els.questionText.append(button);
+    } else {
+      els.questionText.append(document.createTextNode(match[0]));
+    }
+    lastIndex = pattern.lastIndex;
+    blankIndex += 1;
+    match = pattern.exec(question.question);
+  }
+
+  els.questionText.append(document.createTextNode(question.question.slice(lastIndex)));
+}
+
+function renderBlankChoiceQuestion(question, progress, memorize) {
+  ensureBlankProgress(question, progress);
+  const chapterLabel = question.chapter || DEFAULT_CHAPTER_NAME;
+  const activeBlank =
+    question.blanks.find((blank) => blank.id === progress.activeBlankId) || question.blanks[0];
+  const activeState = activeBlank ? progress.blankSelections?.[activeBlank.id] : null;
+  const revealOption = memorize || activeState?.answered;
+
+  els.questionType.textContent = `${chapterLabel} · 填空选择${memorize ? " · 背题" : ""}`;
+  els.questionPosition.textContent = `${state.index + 1} / ${state.visibleQuestions.length}`;
+  renderBlankQuestionText(question, progress, memorize);
+  els.progressBar.style.width = `${((state.index + 1) / state.visibleQuestions.length) * 100}%`;
+  els.questionSlider.disabled = false;
+  els.questionSlider.min = "1";
+  els.questionSlider.max = String(state.visibleQuestions.length);
+  els.questionSlider.value = String(state.index + 1);
+  els.prevButton.disabled = state.index === 0;
+  els.nextButton.disabled = state.index >= state.visibleQuestions.length - 1;
+  els.starButton.disabled = false;
+  els.starButton.textContent = progress.starred ? "已收藏" : "收藏";
+  els.slashButton.disabled = false;
+  els.slashButton.textContent = progress.slashed ? "已斩" : "斩题";
+  els.answerCardButton.disabled = false;
+  els.submitButton.hidden = true;
+
+  if (!activeBlank) {
+    els.answerPanel.hidden = false;
+    els.answerLine.textContent = "理解题 · 本题没有挖空";
+    els.explanation.textContent = "可直接阅读后进入下一题。";
+    return;
+  }
+
+  activeBlank.options.forEach((option) => {
+    const fragment = els.optionTemplate.content.cloneNode(true);
+    const button = fragment.querySelector(".option-button");
+    const key = fragment.querySelector(".option-key");
+    const text = fragment.querySelector(".option-text");
+    key.textContent = option.key;
+    text.textContent = option.text;
+    button.dataset.key = option.key;
+    button.disabled = Boolean(revealOption);
+
+    if (activeState?.selected === option.key) {
+      button.classList.add("is-selected");
+    }
+
+    if (revealOption) {
+      if (option.text === activeBlank.answer) {
+        button.classList.add("is-correct");
+      } else if (activeState?.selected === option.key) {
+        button.classList.add("is-wrong");
+      }
+    }
+
+    button.addEventListener("click", () => handleBlankOptionClick(question, activeBlank.id, option.key));
+    els.options.appendChild(fragment);
+  });
+
+  const answeredCount = question.blanks.filter((blank) => progress.blankSelections?.[blank.id]?.answered).length;
+  els.answerPanel.hidden = false;
+  els.answerLine.textContent = memorize
+    ? "背题模式 · 正确答案已显示在空中"
+    : activeState?.answered
+      ? `${activeState.correct ? "回答正确" : "回答错误"} · 第 ${question.blanks.indexOf(activeBlank) + 1} 空答案 ${activeBlank.answer}`
+      : `请选择第 ${question.blanks.indexOf(activeBlank) + 1} 空 · 已完成 ${answeredCount} / ${question.blanks.length}`;
+  els.explanation.textContent = question.explanation || "";
+}
+
+function render() {
+  renderStats();
+  const question = currentQuestion();
+  els.options.innerHTML = "";
+  els.questionText.classList.remove("blank-question-text");
+
+  if (!question) {
+    els.questionType.textContent = state.mode === "all" || state.mode === "memorize" ? "暂无题目" : "没有匹配题目";
+    els.questionPosition.textContent = "0 / 0";
+    els.questionText.textContent =
+      state.mode === "wrong"
+        ? "还没有错题，回到全部继续刷。"
+        : state.mode === "starred"
+          ? "还没有收藏题，遇到重点题可以点收藏。"
+          : state.mode === "slashed"
+            ? "斩题库还是空的，刷题时点击斩题后会移到这里。"
+          : "没有识别到题目。";
+    els.answerPanel.hidden = true;
+    els.submitButton.hidden = true;
+    els.progressBar.style.width = "0%";
+    els.questionSlider.min = "0";
+    els.questionSlider.max = "0";
+    els.questionSlider.value = "0";
+    els.questionSlider.disabled = true;
+    els.prevButton.disabled = true;
+    els.nextButton.disabled = true;
+    els.starButton.disabled = true;
+    els.slashButton.disabled = true;
+    els.answerCardButton.disabled = true;
+    return;
+  }
+
+  const progress = getQuestionProgress(question.id);
+  if (isBlankChoiceQuestion(question)) {
+    renderBlankChoiceQuestion(question, progress, state.mode === "memorize");
+    return;
+  }
+
+  const multi = isMultiQuestion(question);
+  const memorize = state.mode === "memorize";
+  const revealAnswer = progress.answered || memorize;
+  const chapterLabel = question.chapter || DEFAULT_CHAPTER_NAME;
+  els.questionType.textContent = `${chapterLabel} · ${question.type}${multi ? " · 多选" : " · 单选"}${memorize ? " · 背题" : ""}`;
+  els.questionPosition.textContent = `${state.index + 1} / ${state.visibleQuestions.length}`;
+  els.questionText.textContent = question.question;
+  els.progressBar.style.width = `${((state.index + 1) / state.visibleQuestions.length) * 100}%`;
+  els.questionSlider.disabled = false;
+  els.questionSlider.min = "1";
+  els.questionSlider.max = String(state.visibleQuestions.length);
+  els.questionSlider.value = String(state.index + 1);
+  els.prevButton.disabled = state.index === 0;
+  els.nextButton.disabled = state.index >= state.visibleQuestions.length - 1;
+  els.starButton.disabled = false;
+  els.starButton.textContent = progress.starred ? "已收藏" : "收藏";
+  els.slashButton.disabled = false;
+  els.slashButton.textContent = progress.slashed ? "已斩" : "斩题";
+  els.answerCardButton.disabled = false;
+  els.submitButton.hidden = memorize || !multi || progress.answered;
+  els.submitButton.disabled = progress.selected.length === 0;
+
+  question.options.forEach((option) => {
+    const fragment = els.optionTemplate.content.cloneNode(true);
+    const button = fragment.querySelector(".option-button");
+    const key = fragment.querySelector(".option-key");
+    const text = fragment.querySelector(".option-text");
+    key.textContent = option.key;
+    text.textContent = option.text;
+    button.dataset.key = option.key;
+    button.disabled = revealAnswer;
+
+    if (progress.selected.includes(option.key)) {
+      button.classList.add("is-selected");
+    }
+
+    if (revealAnswer) {
+      if (question.answer.includes(option.key)) {
+        button.classList.add("is-correct");
+      } else if (progress.selected.includes(option.key)) {
+        button.classList.add("is-wrong");
+      }
+    }
+
+    button.addEventListener("click", () => handleOptionClick(question, option.key));
+    els.options.appendChild(fragment);
+  });
+
+  if (revealAnswer) {
+    els.answerPanel.hidden = false;
+    els.answerLine.textContent = memorize && !progress.answered
+      ? `背题模式 · 答案 ${question.answer}`
+      : `${progress.correct ? "回答正确" : "回答错误"} · 答案 ${question.answer}`;
+    els.explanation.textContent = question.explanation || "这道题没有解析。";
+  } else {
+    els.answerPanel.hidden = true;
+    els.answerLine.textContent = "";
+    els.explanation.textContent = "";
+  }
+}
+
+function renderStats() {
+  const scopedQuestions = currentChapterQuestions().filter((question) =>
+    state.mode === "slashed" ? isQuestionSlashed(question) : !isQuestionSlashed(question),
+  );
+  const total = scopedQuestions.length;
+  const progressList = Object.entries(state.subjectProgress?.questions || {}).filter(([id]) =>
+    scopedQuestions.some((question) => question.id === id),
+  );
+  const answered = progressList.filter(([id, item]) => {
+    const question = scopedQuestions.find((candidate) => candidate.id === id);
+    return isQuestionAnswered(question, item);
+  });
+  const correct = answered.filter(([id, item]) => {
+    const question = scopedQuestions.find((candidate) => candidate.id === id);
+    return isQuestionCorrect(question, item);
+  });
+  els.totalCount.textContent = String(total);
+  els.doneCount.textContent = String(answered.length);
+  els.accuracy.textContent = answered.length
+    ? `${Math.round((correct.length / answered.length) * 100)}%`
+    : "0%";
+}
+
+function handleBlankOptionClick(question, blankId, key) {
+  const progress = ensureBlankProgress(question, getQuestionProgress(question.id));
+  const blank = question.blanks.find((item) => item.id === blankId);
+  const option = blank?.options.find((item) => item.key === key);
+  if (!blank || !option || progress.blankSelections[blankId]?.answered) return;
+
+  progress.blankSelections[blankId] = {
+    selected: key,
+    answered: true,
+    correct: option.text === blank.answer,
+  };
+  progress.activeBlankId =
+    question.blanks.find((item) => !progress.blankSelections[item.id]?.answered)?.id || blankId;
+  ensureBlankProgress(question, progress);
+  saveCurrentProgress();
+  render();
+  if (progress.correct) scheduleAutoNextIfCorrect(progress);
+}
+
+function handleOptionClick(question, key) {
+  const progress = getQuestionProgress(question.id);
+  if (progress.answered) return;
+
+  if (isMultiQuestion(question)) {
+    progress.selected = progress.selected.includes(key)
+      ? progress.selected.filter((item) => item !== key)
+      : [...progress.selected, key].sort();
+  } else {
+    progress.selected = [key];
+    progress.answered = true;
+    progress.correct = isCorrectSelection(question, progress.selected);
+  }
+
+  saveCurrentProgress();
+  render();
+  if (!isMultiQuestion(question)) scheduleAutoNextIfCorrect(progress);
+}
+
+function submitCurrentAnswer() {
+  const question = currentQuestion();
+  if (!question) return;
+  const progress = getQuestionProgress(question.id);
+  if (!progress.selected.length || progress.answered) return;
+  progress.answered = true;
+  progress.correct = isCorrectSelection(question, progress.selected);
+  saveCurrentProgress();
+  render();
+  scheduleAutoNextIfCorrect(progress);
+}
+
+function clearAutoNextTimer() {
+  if (!state.autoNextTimer) return;
+  window.clearTimeout(state.autoNextTimer);
+  state.autoNextTimer = 0;
+}
+
+function scheduleAutoNextIfCorrect(progress) {
+  clearAutoNextTimer();
+  if (!progress.correct || state.index >= state.visibleQuestions.length - 1) return;
+  state.autoNextTimer = window.setTimeout(() => {
+    state.autoNextTimer = 0;
+    goToQuestion(1);
+  }, 650);
+}
+
+function goToQuestion(delta) {
+  jumpToQuestion(state.index + delta);
+}
+
+function jumpToQuestion(index) {
+  clearAutoNextTimer();
+  state.index = Math.max(0, Math.min(state.visibleQuestions.length - 1, index));
+  render();
+  savePosition();
+}
+
+function serializeQuestionBank(questions) {
+  if (questions.some(isBlankChoiceQuestion)) {
+    return JSON.stringify(
+      {
+        format: "blank-choice-v1",
+        questions: questions.map((question) => ({
+          id: question.id,
+          number: question.number,
+          chapter: question.chapter,
+          question: question.question,
+          blanks: question.blanks,
+          explanation: question.explanation || "",
+        })),
+      },
+      null,
+      2,
+    );
+  }
+
+  const lines = [];
+  let lastChapter = "";
+  let lastType = "";
+
+  questions.forEach((question, index) => {
+    const chapter = question.chapter || DEFAULT_CHAPTER_NAME;
+    if (chapter !== lastChapter) {
+      if (lines.length) lines.push("");
+      lines.push(`[章节] ${chapter}`);
+      lastChapter = chapter;
+      lastType = "";
+    }
+
+    if (question.type !== lastType) {
+      lines.push(`[${question.type}]`);
+      lastType = question.type;
+    }
+
+    const number = Number.isFinite(question.number) ? question.number : index + 1;
+    lines.push(`[题目] ${number}. ${question.question}`);
+    question.options.forEach((option) => {
+      lines.push(`${option.key}. ${option.text}`);
+    });
+    lines.push(`[答案] ${question.answer}`);
+    lines.push(`[解析] ${question.explanation || ""}`);
+  });
+
+  return lines.join("\n");
+}
+
+function editedSubjectText(subjectId, subject, progressStore) {
+  const edits = progressStore[subjectId]?.questionEdits || {};
+  return serializeQuestionBank(applyEditsToQuestions(parseQuestions(subject.text), edits));
+}
+
+function exportModifiedHtml() {
+  const subjects = subjectList();
+  if (!subjects.length) {
+    els.parseHint.textContent = "没有可导出的题库。";
+    return;
+  }
+
+  const progressStore = loadProgressStore();
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelectorAll("dialog[open]").forEach((dialog) => dialog.removeAttribute("open"));
+  clone.querySelectorAll(EMBEDDED_BANK_SELECTOR).forEach((node) => node.remove());
+
+  const appScript = Array.from(clone.querySelectorAll("script")).find((script) =>
+    script.textContent.includes("const EMBEDDED_BANK_SELECTOR"),
+  );
+  if (!appScript) {
+    els.parseHint.textContent = "导出失败：没有找到网页脚本。";
+    return;
+  }
+
+  subjects.forEach((subject) => {
+    const script = document.createElement("script");
+    script.className = EMBEDDED_BANK_SELECTOR.slice(1);
+    script.dataset.subjectId = subject.id;
+    script.dataset.subjectName = subject.name;
+    script.dataset.sourceName = subject.sourceName || `${subject.name}.txt`;
+    script.type = "text/plain";
+    script.textContent = `\n${editedSubjectText(subject.id, subject, progressStore)}\n`;
+    appScript.parentNode.insertBefore(script, appScript);
+  });
+
+  const html = `<!doctype html>\n${clone.outerHTML}`;
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const link = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0, 10);
+  link.href = URL.createObjectURL(blob);
+  link.download = `shuati-${stamp}.html`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  els.parseHint.textContent = "已导出修改后的网页，可上传到 GitHub。";
+}
+
+function resetCurrentChapterProgress() {
+  const subject = currentSubject();
+  if (!subject || !state.subjectProgress) return;
+
+  const chapter = selectedChapter();
+  const label = chapter ? `章节“${chapter.name}”` : "全部章节";
+  if (!window.confirm(`确定清空${label}的做题记录吗？收藏和题目修改会保留。`)) return;
+
+  currentChapterQuestions().forEach((question) => {
+    const progress = state.subjectProgress.questions[question.id];
+    if (!progress) return;
+    state.subjectProgress.questions[question.id] = {
+      selected: [],
+      answered: false,
+      correct: false,
+      starred: Boolean(progress.starred),
+      slashed: Boolean(progress.slashed),
+      blankSelections: {},
+      activeBlankId: "",
+    };
+  });
+
+  delete state.subjectProgress.positions[positionKey()];
+  saveCurrentProgress();
+  rebuildVisibleQuestions({ fallbackIndex: 0, useSavedPosition: false });
+  els.parseHint.textContent = `${label}的做题记录已清空。`;
+}
+
+function clearedQuestionProgress(progress) {
+  return {
+    selected: [],
+    answered: false,
+    correct: false,
+    starred: Boolean(progress?.starred),
+    slashed: Boolean(progress?.slashed),
+    blankSelections: {},
+    activeBlankId: "",
+  };
+}
+
+function setChapter(chapterId) {
+  const nextChapterId = validChapterId(chapterId);
+  if (state.currentChapterId === nextChapterId) return;
+  savePosition();
+  state.currentChapterId = nextChapterId;
+  state.subjectProgress.chapter = nextChapterId;
+  renderChapterSelect();
+  rebuildVisibleQuestions({ useSavedPosition: true, fallbackIndex: 0 });
+}
+
+function setMode(mode) {
+  if (state.mode === mode) return;
+  savePosition();
+  state.mode = mode;
+  state.subjectProgress.mode = mode;
+  updateModeTabs();
+  rebuildVisibleQuestions({ useSavedPosition: true, fallbackIndex: 0 });
+}
+
+function updateModeTabs() {
+  els.modeTabs.forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.mode === state.mode);
+  });
+}
+
+function updateAnswerCardButton() {
+  els.answerCardButton.disabled = state.visibleQuestions.length === 0;
+}
+
+function importSubject(text, sourceName, requestedName) {
+  const name = normalizeSubjectName(requestedName) || guessSubjectName(sourceName) || "导入题库";
+  const existing = subjectList().find((subject) => subject.name === name);
+  let subjectId = existing?.id || makeSubjectId(name);
+
+  if (existing && !window.confirm(`学科“${name}”已存在，要用这个文件更新它吗？`)) {
+    subjectId = makeSubjectId(name);
+  }
+
+  const subject = createSubject({
+    id: subjectId,
+    name,
+    sourceName,
+    text,
+    origin: "imported",
+  });
+  state.subjects[subjectId] = subject;
+  state.currentSubjectId = subjectId;
+  saveLibrary();
+  selectSubject(subjectId);
+  els.parseHint.textContent = `已导入 ${subject.name}：${subject.questionCount} 题，${subject.chapterCount} 章`;
+}
+
+function deleteCurrentSubject() {
+  const subject = currentSubject();
+  if (!subject) return;
+  if (!window.confirm(`确定删除学科“${subject.name}”吗？做题进度也会一起删除。`)) return;
+
+  suppressSubjectId(subject.id);
+  delete state.subjects[subject.id];
+  const store = loadProgressStore();
+  delete store[subject.id];
+  saveJson(STORAGE_KEYS.progress, store);
+  state.currentSubjectId = Object.keys(state.subjects)[0] || "";
+  saveLibrary();
+  if (state.currentSubjectId) {
+    selectSubject(state.currentSubjectId);
+  } else {
+    renderEmptyLibrary("没有可用题库，请在设置中导入 txt 文件，或恢复内置学科。");
+  }
+  els.parseHint.textContent = `已删除 ${subject.name}。`;
+}
+
+function bindEvents() {
+  els.subjectSelect.addEventListener("change", (event) => selectSubject(event.target.value));
+  els.chapterSelect.addEventListener("change", (event) => setChapter(event.target.value));
+  els.prevButton.addEventListener("click", () => goToQuestion(-1));
+  els.nextButton.addEventListener("click", () => goToQuestion(1));
+  els.questionSlider.addEventListener("input", () => {
+    jumpToQuestion(Number(els.questionSlider.value) - 1);
+  });
+  els.submitButton.addEventListener("click", submitCurrentAnswer);
+  els.starButton.addEventListener("click", () => {
+    const question = currentQuestion();
+    if (!question) return;
+    const progress = getQuestionProgress(question.id);
+    progress.starred = !progress.starred;
+    saveCurrentProgress();
+    rebuildVisibleQuestions({
+      preferredQuestionId: question.id,
+      fallbackIndex: state.index,
+      useSavedPosition: false,
+    });
+  });
+  els.slashButton.addEventListener("click", () => {
+    const question = currentQuestion();
+    if (!question) return;
+    const progress = getQuestionProgress(question.id);
+    if (progress.slashed) {
+      if (!window.confirm("确定将这道题移回题库吗？")) return;
+      progress.slashed = false;
+    } else {
+      progress.slashed = true;
+    }
+    saveCurrentProgress();
+    rebuildVisibleQuestions({
+      fallbackIndex: state.index,
+      useSavedPosition: false,
+    });
+  });
+  els.answerCardButton.addEventListener("click", () => {
+    renderAnswerCard();
+    els.answerCardDialog.showModal();
+  });
+  els.modeTabs.forEach((button) => {
+    button.addEventListener("click", () => setMode(button.dataset.mode));
+  });
+  els.settingsButton.addEventListener("click", () => {
+    els.subjectNameInput.value = "";
+    els.settingsDialog.showModal();
+  });
+  els.resetProgressButton.addEventListener("click", () => {
+    const subject = currentSubject();
+    if (!subject || !window.confirm(`确定清空“${subject.name}”的做题记录吗？收藏、斩题和题目修改会保留。`)) return;
+    const keptQuestions = Object.fromEntries(
+      Object.entries(state.subjectProgress.questions || {})
+        .filter(([, progress]) => progress?.starred || progress?.slashed)
+        .map(([questionId, progress]) => [questionId, clearedQuestionProgress(progress)]),
+    );
+    state.subjectProgress = {
+      questions: keptQuestions,
+      questionEdits: state.subjectProgress.questionEdits || {},
+      positions: {},
+      mode: state.mode,
+      chapter: state.currentChapterId,
+      shuffled: state.shuffled,
+    };
+    saveCurrentProgress();
+    rebuildVisibleQuestions({ fallbackIndex: 0, useSavedPosition: false });
+    els.parseHint.textContent = `${subject.name} 的进度已清空。`;
+  });
+  els.resetChapterProgressButton.addEventListener("click", resetCurrentChapterProgress);
+  els.exportModifiedButton.addEventListener("click", exportModifiedHtml);
+  els.loadDefaultButton.addEventListener("click", () => {
+    installEmbeddedSubjects(true);
+    if (!state.currentSubjectId || !state.subjects[state.currentSubjectId]) {
+      state.currentSubjectId =
+        state.subjects[DEFAULT_SUBJECT_ID]?.id || Object.keys(state.subjects)[0] || "";
+    }
+    saveLibrary();
+    if (state.currentSubjectId) {
+      selectSubject(state.currentSubjectId);
+    } else {
+      renderEmptyLibrary();
+    }
+    els.parseHint.textContent = "内置学科已恢复。";
+  });
+  els.deleteSubjectButton.addEventListener("click", deleteCurrentSubject);
+  els.fileInput.addEventListener("change", async () => {
+    const files = Array.from(els.fileInput.files || []);
+    if (!files.length) return;
+    try {
+      const decoded = await Promise.all(
+        files.map(async (file) => ({
+          file,
+          text: await decodeTextFile(file),
+        })),
+      );
+      const text =
+        decoded.length === 1
+          ? decoded[0].text
+          : decoded
+              .map(({ file, text: fileText }) => {
+                const chapterName = guessSubjectName(file.name) || file.name;
+                return `[章节] ${chapterName}\n${fileText}`;
+              })
+              .join("\n\n");
+      const sourceName = decoded.length === 1 ? decoded[0].file.name : `${decoded.length} 个章节文件`;
+      importSubject(text, sourceName, els.subjectNameInput.value);
+      els.settingsDialog.close();
+    } catch (error) {
+      els.parseHint.textContent = error.message;
+    } finally {
+      els.fileInput.value = "";
+    }
+  });
+
+  els.questionPanel.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary) return;
+    state.touchStart = {
+      x: event.clientX,
+      y: event.clientY,
+      time: Date.now(),
+    };
+  });
+
+  els.questionPanel.addEventListener("pointerup", (event) => {
+    if (!state.touchStart || !event.isPrimary) {
+      state.touchStart = null;
+      return;
+    }
+
+    const dx = event.clientX - state.touchStart.x;
+    const dy = event.clientY - state.touchStart.y;
+    const elapsed = Date.now() - state.touchStart.time;
+    state.touchStart = null;
+
+    if (elapsed > 700 || Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+    if (dx < 0) {
+      goToQuestion(1);
+    } else {
+      goToQuestion(-1);
+    }
+  });
+}
+
+function boot() {
+  bindEvents();
+  loadLibrary();
+  if (!state.currentSubjectId) {
+    renderEmptyLibrary();
+    return;
+  }
+  selectSubject(state.currentSubjectId);
+}
+
+boot();
+
+    </script>
+  
+
+</body></html>
