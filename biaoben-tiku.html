@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大体标本看图识病</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px 14px 44px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f7f9;color:#1c1e21}
+.wrap{max-width:620px;margin:0 auto}
+.back{display:inline-block;margin-bottom:10px;color:#2563eb;text-decoration:none;font-size:14px}
+h1{font-size:21px;margin:0 0 4px}
+.sub{color:#6b7280;font-size:13px;margin-bottom:12px}
+.bar{height:9px;border-radius:99px;background:#e5e7eb;overflow:hidden;margin-bottom:7px}
+.fill{height:100%;width:0;background:#1d9e6c;border-radius:99px;transition:width .25s}
+.stat{font-size:13px;color:#6b7280;margin-bottom:12px}
+.tools{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tools button{border:1px solid #d1d5db;background:#fff;color:#1c1e21;border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer}
+.tools button.on{background:#2563eb;color:#fff;border-color:#2563eb}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:12px}
+.meta{display:flex;justify-content:space-between;color:#6b7280;font-size:13px;margin-bottom:10px}
+.imgbox{position:relative;border-radius:12px;overflow:hidden;background:#111;cursor:pointer;min-height:220px;display:flex;align-items:center;justify-content:center}
+.imgbox img{width:100%;display:block;max-height:62vh;object-fit:contain;background:#111}
+.loading{color:#d1d5db;font-size:14px;padding:60px 0}
+.answer{margin-top:12px;border:1.5px dashed #d1d5db;border-radius:12px;padding:16px;text-align:center;cursor:pointer;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.answer .hint{color:#9ca3af;font-size:14px}
+.answer .name{font-size:22px;font-weight:700}
+.answer .note{color:#4b5563;font-size:13.5px;line-height:1.65;text-align:left;white-space:pre-wrap}
+.answer.revealed{border-style:solid;border-color:#1d9e6c;background:#f0fdf6;cursor:default}
+.judge{display:flex;gap:12px;margin-top:14px}
+.judge button{flex:1;padding:15px 0;font-size:17px;border-radius:13px;border:1px solid #d1d5db;background:#fff;cursor:pointer}
+.judge .ok{color:#1d9e6c;border-color:#1d9e6c;font-weight:700}
+.judge .no{color:#d64545;border-color:#d64545;font-weight:700}
+.judge button:disabled{opacity:.35}
+.nav{display:flex;gap:12px;margin-top:12px}
+.nav button{flex:1;padding:11px 0;font-size:14px;border-radius:11px;border:1px solid #d1d5db;background:#fff;color:#374151;cursor:pointer}
+.list{margin-top:16px}
+.list h2{font-size:15px;margin:14px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;padding:5px 10px;border-radius:99px;border:1px solid #d1d5db;background:#fff;cursor:pointer}
+.chip.ok{border-color:#1d9e6c;color:#1d9e6c}
+.chip.no{border-color:#d64545;color:#d64545}
+.done{text-align:center;padding:34px 10px;font-size:16px;line-height:1.8}
+@media (prefers-color-scheme:dark){
+body{background:#111318;color:#e8eaed}.sub,.stat,.meta{color:#9aa0a6}.bar{background:#2a2e37}
+.tools button,.card,.judge button,.nav button,.chip{background:#1b1f27;color:#e8eaed;border-color:#343a47}
+.answer{border-color:#343a47}.answer.revealed{background:#12261c}
+.answer .note{color:#b6bcc6}.back{color:#7aa5ff}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./index.html">← 回刷题首页</a> · <a class="back" href="./biaoben.html">背诵清单</a>
+<h1>大体标本看图识病</h1>
+<div class="sub">看图先在脑子里说出诊断，再点图片或答案区显示答案，自己判对错。共 112 张，图片按需加载。</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="stat" id="stat"></div>
+<div class="tools">
+<button id="mAll" type="button">全部顺序</button>
+<button id="mShuffle" type="button">打乱顺序</button>
+<button id="mWrong" type="button">只刷未掌握</button>
+<button id="reset" type="button">重置进度</button>
+</div>
+<div id="main"></div>
+<div class="list" id="list"></div>
+</div>
+<script>
+const ITEMS=[{"id": "micro-gross-001", "img": "gross-001.jpg", "answer": "心肌脂肪变", "note": "核心考点：心肌脂肪变的形态学识别。\n解析：心肌切面可见黄色条纹，常由贫血、缺氧或中毒引起，心肌间质脂肪组织浸润或心肌细胞内脂滴沉积。\n易混点：注意与纤维素性心包炎、风湿性心肌炎等鉴别。"}, {"id": "micro-gross-002", "img": "gross-002.jpg", "answer": "肾压迫性萎缩", "note": "核心考点：肾压迫性萎缩的形态学识别。\n解析：肾盂肾盏扩张积水，肾实质长期受压而变薄，形成肾积水。\n易混点：注意与肾干酪样坏死、慢性肾小球肾炎等鉴别。"}, {"id": "micro-gross-003", "img": "gross-003.jpg", "answer": "肾压迫性萎缩", "note": "核心考点：肾压迫性萎缩的形态学识别。\n解析：肾盂肾盏扩张积水，肾实质长期受压而变薄，形成肾积水。\n易混点：注意与肾干酪样坏死、慢性肾盂肾炎等鉴别。"}, {"id": "micro-gross-004", "img": "gross-004.jpg", "answer": "肾干酪样坏死", "note": "核心考点：肾干酪样坏死的形态学识别。\n解析：肾结核时出现灰白、细腻、质地松软的干酪样坏死灶，可形成空洞。\n易混点：注意与肾压迫性萎缩、肺结核等鉴别。"}, {"id": "micro-gross-005", "img": "gross-005.jpg", "answer": "肾干酪样坏死", "note": "核心考点：肾干酪样坏死的形态学识别。\n解析：肾结核时出现灰白、细腻、质地松软的干酪样坏死灶，可形成空洞。\n易混点：注意与肺结核、干酪样肺炎等鉴别。"}, {"id": "micro-gross-006", "img": "gross-006.jpg", "answer": "脾凝固性坏死", "note": "核心考点：脾凝固性坏死的形态学识别。\n解析：脾梗死区呈灰白色楔形，尖端指向脾门，边界清楚。\n易混点：注意与慢性肝淤血、脾破裂等鉴别。"}, {"id": "micro-gross-007", "img": "gross-007.jpg", "answer": "足湿性坏疽", "note": "核心考点：足湿性坏疽的形态学识别。\n解析：足部坏死组织合并腐败菌感染，呈暗绿或黑色，伴明显肿胀和恶臭。\n易混点：注意与静脉血栓、足部慢性溃疡等鉴别。"}, {"id": "micro-gross-008", "img": "gross-008.jpg", "answer": "慢性肺淤血", "note": "核心考点：慢性肺淤血的形态学识别。\n解析：肺切面棕褐色，肺泡壁增厚，肺泡腔内有水肿液和含铁血黄素巨噬细胞。\n易混点：注意与肺癌、肺气肿等鉴别。"}, {"id": "micro-gross-009", "img": "gross-009.jpg", "answer": "脾凝固性坏死", "note": "核心考点：脾凝固性坏死的形态学识别。\n解析：脾梗死区呈灰白色楔形，尖端指向脾门，边界清楚。\n易混点：注意与慢性肝淤血、静脉血栓等鉴别。"}, {"id": "micro-gross-010", "img": "gross-010.jpg", "answer": "慢性肝淤血", "note": "核心考点：慢性肝淤血的形态学识别。\n解析：肝切面红黄相间，呈槟榔样条纹，故称槟榔肝。\n易混点：注意与肝硬化、慢性肺淤血等鉴别。"}, {"id": "micro-gross-011", "img": "gross-011.jpg", "answer": "静脉血栓", "note": "核心考点：静脉血栓的形态学识别。\n解析：静脉腔内可见血栓，常由血小板、纤维素和红细胞混合构成。\n易混点：注意与混合性血栓、脾淤血等鉴别。"}, {"id": "micro-gross-012", "img": "gross-012.jpg", "answer": "静脉血栓", "note": "核心考点：静脉血栓的形态学识别。\n解析：静脉腔内可见血栓，常由血小板、纤维素和红细胞混合构成。\n易混点：注意与脾淤血、动脉粥样硬化等鉴别。"}, {"id": "micro-gross-013", "img": "gross-013.jpg", "answer": "静脉血栓", "note": "核心考点：静脉血栓的形态学识别。\n解析：静脉腔内可见血栓，常由血小板、纤维素和红细胞混合构成。\n易混点：注意与混合性血栓、脑出血等鉴别。"}, {"id": "micro-gross-014", "img": "gross-014.jpg", "answer": "阑尾炎", "note": "核心考点：阑尾炎的形态学识别。\n解析：阑尾肿胀、充血，表面可有脓性渗出物，切面腔内有脓液。\n易混点：注意与肠息肉状腺瘤、肠腺癌等鉴别。"}, {"id": "micro-gross-015", "img": "gross-015.jpg", "answer": "阑尾炎", "note": "核心考点：阑尾炎的形态学识别。\n解析：阑尾肿胀、充血，表面可有脓性渗出物，切面腔内有脓液。\n易混点：注意与伤寒、慢性胆囊炎等鉴别。"}, {"id": "micro-gross-016", "img": "gross-016.jpg", "answer": "慢性胆囊炎", "note": "核心考点：慢性胆囊炎的形态学识别。\n解析：胆囊壁增厚、纤维化，黏膜皱襞变粗，可伴结石。\n易混点：注意与肝硬化、胆囊癌等鉴别。"}, {"id": "micro-gross-017", "img": "gross-017.jpg", "answer": "慢性胆囊炎", "note": "核心考点：慢性胆囊炎的形态学识别。\n解析：胆囊壁增厚、纤维化，黏膜皱襞变粗，可伴结石。\n易混点：注意与胆囊癌、阑尾炎等鉴别。"}, {"id": "micro-gross-018", "img": "gross-018.jpg", "answer": "慢性胆囊炎", "note": "核心考点：慢性胆囊炎的形态学识别。\n解析：胆囊壁增厚、纤维化，黏膜皱襞变粗，可伴结石。\n易混点：注意与阑尾炎、肠腺癌等鉴别。"}, {"id": "micro-gross-019", "img": "gross-019.jpg", "answer": "纤维素性心包炎", "note": "核心考点：纤维素性心包炎的形态学识别。\n解析：心包脏层表面有纤维素性渗出，呈绒毛状，称为绒毛心。\n易混点：注意与风湿性心内膜炎、动脉粥样硬化等鉴别。"}, {"id": "micro-gross-020", "img": "gross-020.jpg", "answer": "白喉", "note": "核心考点：白喉的形态学识别。\n解析：咽喉或气管黏膜表面形成灰白色假膜，假膜脱落可阻塞气道。\n易混点：注意与喉癌、肺结核等鉴别。"}, {"id": "micro-gross-021", "img": "gross-021.jpg", "answer": "白喉", "note": "核心考点：白喉的形态学识别。\n解析：咽喉或气管黏膜表面形成灰白色假膜，假膜脱落可阻塞气道。\n易混点：注意与扁桃体炎、肺脓肿等鉴别。"}, {"id": "micro-gross-022", "img": "gross-022.jpg", "answer": "肺脓肿", "note": "核心考点：肺脓肿的形态学识别。\n解析：肺内出现含脓液的脓肿腔，周围常有纤维组织包绕。\n易混点：注意与肺癌、小叶性肺炎等鉴别。"}, {"id": "micro-gross-023", "img": "gross-023.jpg", "answer": "卵巢黏液性囊腺瘤", "note": "核心考点：卵巢黏液性囊腺瘤的形态学识别。\n解析：卵巢多房囊性肿物，囊内含黏稠液体，囊壁被覆黏液上皮。\n易混点：注意与卵巢浆液性囊腺瘤、子宫平滑肌瘤等鉴别。"}, {"id": "micro-gross-024", "img": "gross-024.jpg", "answer": "卵巢黏液性囊腺瘤", "note": "核心考点：卵巢黏液性囊腺瘤的形态学识别。\n解析：卵巢多房囊性肿物，囊内含黏稠液体，囊壁被覆黏液上皮。\n易混点：注意与卵巢浆液性囊腺癌、卵巢畸胎瘤等鉴别。"}, {"id": "micro-gross-025", "img": "gross-025.jpg", "answer": "卵巢黏液性囊腺瘤", "note": "核心考点：卵巢黏液性囊腺瘤的形态学识别。\n解析：卵巢多房囊性肿物，囊内含黏稠液体，囊壁被覆黏液上皮。\n易混点：注意与子宫平滑肌瘤、卵巢浆液性囊腺瘤等鉴别。"}, {"id": "micro-gross-026", "img": "gross-026.jpg", "answer": "卵巢黏液性囊腺瘤", "note": "核心考点：卵巢黏液性囊腺瘤的形态学识别。\n解析：卵巢多房囊性肿物，囊内含黏稠液体，囊壁被覆黏液上皮。\n易混点：注意与卵巢畸胎瘤、子宫平滑肌瘤等鉴别。"}, {"id": "micro-gross-027", "img": "gross-027.jpg", "answer": "肠腺瘤", "note": "核心考点：肠腺瘤的形态学识别。\n解析：肠黏膜局限性息肉状隆起，腺体增生，可发生癌变。\n易混点：注意与肠腺癌、胃癌等鉴别。"}, {"id": "micro-gross-028", "img": "gross-028.jpg", "answer": "乳头状瘤", "note": "核心考点：乳头状瘤的形态学识别。\n解析：被覆上皮呈乳头状增生，中央有纤维血管轴心，多见于皮肤和黏膜。\n易混点：注意与肠腺瘤、鳞状细胞癌等鉴别。"}, {"id": "micro-gross-029", "img": "gross-029.jpg", "answer": "卵巢黏液性囊腺瘤", "note": "核心考点：卵巢黏液性囊腺瘤的形态学识别。\n解析：卵巢多房囊性肿物，囊内含黏稠液体，囊壁被覆黏液上皮。\n易混点：注意与子宫平滑肌瘤、卵巢畸胎瘤等鉴别。"}, {"id": "micro-gross-030", "img": "gross-030.jpg", "answer": "卵巢黏液性囊腺瘤", "note": "核心考点：卵巢黏液性囊腺瘤的形态学识别。\n解析：卵巢多房囊性肿物，囊内含黏稠液体，囊壁被覆黏液上皮。\n易混点：注意与卵巢浆液性囊腺瘤、子宫平滑肌瘤等鉴别。"}, {"id": "micro-gross-031", "img": "gross-031.jpg", "answer": "卵巢黏液性囊腺瘤", "note": "核心考点：卵巢黏液性囊腺瘤的形态学识别。\n解析：卵巢多房囊性肿物，囊内含黏稠液体，囊壁被覆黏液上皮。\n易混点：注意与卵巢畸胎瘤、卵巢浆液性囊腺癌等鉴别。"}, {"id": "micro-gross-032", "img": "gross-032.jpg", "answer": "阴茎癌", "note": "核心考点：阴茎癌的形态学识别。\n解析：阴茎鳞状细胞癌，常呈菜花状或溃疡状肿块。\n易混点：注意与阴茎纤维瘤、乳头状瘤等鉴别。"}, {"id": "micro-gross-033", "img": "gross-033.jpg", "answer": "卵巢浆液性囊腺癌", "note": "核心考点：卵巢浆液性囊腺癌的形态学识别。\n解析：卵巢囊性肿物，囊壁可见乳头状癌组织，常伴腹水。\n易混点：注意与卵巢浆液性囊腺瘤、卵巢黏液性囊腺瘤等鉴别。"}, {"id": "micro-gross-034", "img": "gross-034.jpg", "answer": "卵巢浆液性囊腺癌", "note": "核心考点：卵巢浆液性囊腺癌的形态学识别。\n解析：卵巢囊性肿物，囊壁可见乳头状癌组织，常伴腹水。\n易混点：注意与卵巢浆液性囊腺瘤、卵巢畸胎瘤等鉴别。"}, {"id": "micro-gross-035", "img": "gross-035.jpg", "answer": "子宫平滑肌瘤", "note": "核心考点：子宫平滑肌瘤的形态学识别。\n解析：子宫肌壁间界限清楚的结节，切面呈灰白编织状。\n易混点：注意与葡萄胎、卵巢畸胎瘤等鉴别。"}, {"id": "micro-gross-036", "img": "gross-036.jpg", "answer": "子宫平滑肌瘤", "note": "核心考点：子宫平滑肌瘤的形态学识别。\n解析：子宫肌壁间界限清楚的结节，切面呈灰白编织状。\n易混点：注意与子宫颈癌、葡萄胎等鉴别。"}, {"id": "micro-gross-037", "img": "gross-037.jpg", "answer": "子宫平滑肌瘤", "note": "核心考点：子宫平滑肌瘤的形态学识别。\n解析：子宫肌壁间界限清楚的结节，切面呈灰白编织状。\n易混点：注意与子宫颈癌、绒毛膜癌等鉴别。"}, {"id": "micro-gross-038", "img": "gross-038.jpg", "answer": "子宫平滑肌瘤", "note": "核心考点：子宫平滑肌瘤的形态学识别。\n解析：子宫肌壁间界限清楚的结节，切面呈灰白编织状。\n易混点：注意与子宫颈癌、卵巢畸胎瘤等鉴别。"}, {"id": "micro-gross-039", "img": "gross-039.jpg", "answer": "纤维瘤", "note": "核心考点：纤维瘤的形态学识别。\n解析：灰白、质韧、编织状，由分化良好的纤维细胞和胶原纤维构成。\n易混点：注意与肉芽组织、脂肪瘤等鉴别。"}, {"id": "micro-gross-040", "img": "gross-040.jpg", "answer": "纤维肉瘤", "note": "核心考点：纤维肉瘤的形态学识别。\n解析：鱼肉状、灰红色、质软，由异型梭形纤维细胞构成，核分裂象多见。\n易混点：注意与纤维瘤、脂肪瘤等鉴别。"}, {"id": "micro-gross-041", "img": "gross-041.jpg", "answer": "纤维肉瘤", "note": "核心考点：纤维肉瘤的形态学识别。\n解析：鱼肉状、灰红色、质软，由异型梭形纤维细胞构成，核分裂象多见。\n易混点：注意与肉芽组织、平滑肌肉瘤等鉴别。"}, {"id": "micro-gross-042", "img": "gross-042.jpg", "answer": "肝海绵状血管瘤", "note": "核心考点：肝海绵状血管瘤的形态学识别。\n解析：肝内暗红色海绵状血管腔隙，充满血液，边界清楚。\n易混点：注意与肝细胞癌、肝囊肿等鉴别。"}, {"id": "micro-gross-043", "img": "gross-043.jpg", "answer": "畸胎瘤", "note": "核心考点：畸胎瘤的形态学识别。\n解析：肿瘤内含皮脂、毛发、牙齿或骨等多种胚层组织。\n易混点：注意与卵巢黏液性囊腺瘤、卵巢浆液性囊腺瘤等鉴别。"}, {"id": "micro-gross-044", "img": "gross-044.jpg", "answer": "脂肪瘤", "note": "核心考点：脂肪瘤的形态学识别。\n解析：黄色、分叶状、有包膜的脂肪组织肿块。\n易混点：注意与畸胎瘤、子宫平滑肌瘤等鉴别。"}, {"id": "micro-gross-045", "img": "gross-045.jpg", "answer": "脂肪瘤", "note": "核心考点：脂肪瘤的形态学识别。\n解析：黄色、分叶状、有包膜的脂肪组织肿块。\n易混点：注意与畸胎瘤、子宫平滑肌瘤等鉴别。"}, {"id": "micro-gross-046", "img": "gross-046.jpg", "answer": "畸胎瘤", "note": "核心考点：畸胎瘤的形态学识别。\n解析：肿瘤内含皮脂、毛发、牙齿或骨等多种胚层组织。\n易混点：注意与脂肪瘤、卵巢浆液性囊腺瘤等鉴别。"}, {"id": "micro-gross-047", "img": "gross-047.jpg", "answer": "畸胎瘤", "note": "核心考点：畸胎瘤的形态学识别。\n解析：肿瘤内含皮脂、毛发、牙齿或骨等多种胚层组织。\n易混点：注意与脂肪瘤、子宫平滑肌瘤等鉴别。"}, {"id": "micro-gross-048", "img": "gross-048.jpg", "answer": "动脉粥样硬化", "note": "核心考点：动脉粥样硬化的形态学识别。\n解析：动脉内膜出现灰黄色脂质斑块，可伴溃疡、钙化和血栓形成。\n易混点：注意与原发性颗粒性固缩肾、风湿性心内膜炎等鉴别。"}, {"id": "micro-gross-049", "img": "gross-049.jpg", "answer": "脑出血", "note": "核心考点：脑出血的形态学识别。\n解析：脑内血肿，常见于基底节，周围脑组织受压水肿。\n易混点：注意与动脉粥样硬化、脑梗死等鉴别。"}, {"id": "micro-gross-050", "img": "gross-050.jpg", "answer": "脑出血", "note": "核心考点：脑出血的形态学识别。\n解析：脑内血肿，常见于基底节，周围脑组织受压水肿。\n易混点：注意与静脉血栓、动脉粥样硬化等鉴别。"}, {"id": "micro-gross-051", "img": "gross-051.jpg", "answer": "动脉粥样硬化", "note": "核心考点：动脉粥样硬化的形态学识别。\n解析：动脉内膜出现灰黄色脂质斑块，可伴溃疡、钙化和血栓形成。\n易混点：注意与风湿性心内膜炎、脑出血等鉴别。"}, {"id": "micro-gross-052", "img": "gross-052.jpg", "answer": "动脉粥样硬化", "note": "核心考点：动脉粥样硬化的形态学识别。\n解析：动脉内膜出现灰黄色脂质斑块，可伴溃疡、钙化和血栓形成。\n易混点：注意与原发性颗粒性固缩肾、风湿性心内膜炎等鉴别。"}, {"id": "micro-gross-053", "img": "gross-053.jpg", "answer": "动脉粥样硬化", "note": "核心考点：动脉粥样硬化的形态学识别。\n解析：动脉内膜出现灰黄色脂质斑块，可伴溃疡、钙化和血栓形成。\n易混点：注意与静脉血栓、脑出血等鉴别。"}, {"id": "micro-gross-054", "img": "gross-054.jpg", "answer": "脑出血", "note": "核心考点：脑出血的形态学识别。\n解析：脑内血肿，常见于基底节，周围脑组织受压水肿。\n易混点：注意与动脉粥样硬化、混合性血栓等鉴别。"}, {"id": "micro-gross-055", "img": "gross-055.jpg", "answer": "脑出血", "note": "核心考点：脑出血的形态学识别。\n解析：脑内血肿，常见于基底节，周围脑组织受压水肿。\n易混点：注意与脑梗死、静脉血栓等鉴别。"}, {"id": "micro-gross-057", "img": "gross-057.jpg", "answer": "动脉粥样硬化", "note": "核心考点：动脉粥样硬化的形态学识别。\n解析：动脉内膜出现灰黄色脂质斑块，可伴溃疡、钙化和血栓形成。\n易混点：注意与风湿性心内膜炎、脑出血等鉴别。"}, {"id": "micro-gross-058", "img": "gross-058.jpg", "answer": "动脉粥样硬化", "note": "核心考点：动脉粥样硬化的形态学识别。\n解析：动脉内膜出现灰黄色脂质斑块，可伴溃疡、钙化和血栓形成。\n易混点：注意与风湿性心内膜炎、静脉血栓等鉴别。"}, {"id": "micro-gross-059", "img": "gross-059.jpg", "answer": "动脉粥样硬化", "note": "核心考点：动脉粥样硬化的形态学识别。\n解析：动脉内膜出现灰黄色脂质斑块，可伴溃疡、钙化和血栓形成。\n易混点：注意与脑出血、静脉血栓等鉴别。"}, {"id": "micro-gross-060", "img": "gross-060.jpg", "answer": "动脉粥样硬化", "note": "核心考点：动脉粥样硬化的形态学识别。\n解析：动脉内膜出现灰黄色脂质斑块，可伴溃疡、钙化和血栓形成。\n易混点：注意与风湿性心内膜炎、脑出血等鉴别。"}, {"id": "micro-gross-066", "img": "gross-066.jpg", "answer": "肺癌", "note": "核心考点：肺癌的形态学识别。\n解析：肺内灰白色肿块，可伴坏死，常侵犯支气管和周围肺组织。\n易混点：注意与肺气肿、大叶性肺炎等鉴别。"}, {"id": "micro-gross-067", "img": "gross-067.jpg", "answer": "肺癌", "note": "核心考点：肺癌的形态学识别。\n解析：肺内灰白色肿块，可伴坏死，常侵犯支气管和周围肺组织。\n易混点：注意与大叶性肺炎、肺气肿等鉴别。"}, {"id": "micro-gross-068", "img": "gross-068.jpg", "answer": "肺癌", "note": "核心考点：肺癌的形态学识别。\n解析：肺内灰白色肿块，可伴坏死，常侵犯支气管和周围肺组织。\n易混点：注意与大叶性肺炎、肺结核等鉴别。"}, {"id": "micro-gross-069", "img": "gross-069.jpg", "answer": "肺癌", "note": "核心考点：肺癌的形态学识别。\n解析：肺内灰白色肿块，可伴坏死，常侵犯支气管和周围肺组织。\n易混点：注意与肺脓肿、大叶性肺炎等鉴别。"}, {"id": "micro-gross-070", "img": "gross-070.jpg", "answer": "肺癌", "note": "核心考点：肺癌的形态学识别。\n解析：肺内灰白色肿块，可伴坏死，常侵犯支气管和周围肺组织。\n易混点：注意与肺脓肿、肺气肿等鉴别。"}, {"id": "micro-gross-071", "img": "gross-071.jpg", "answer": "大叶性肺炎", "note": "核心考点：大叶性肺炎的形态学识别。\n解析：肺叶实变，切面灰白或灰红，肺泡腔内充满纤维素性渗出物。\n易混点：注意与肺气肿、小叶性肺炎等鉴别。"}, {"id": "micro-gross-072", "img": "gross-072.jpg", "answer": "肺癌", "note": "核心考点：肺癌的形态学识别。\n解析：肺内灰白色肿块，可伴坏死，常侵犯支气管和周围肺组织。\n易混点：注意与肺结核、大叶性肺炎等鉴别。"}, {"id": "micro-gross-073", "img": "gross-073.jpg", "answer": "肺气肿", "note": "核心考点：肺气肿的形态学识别。\n解析：肺体积增大、苍白、弹性减退，肺泡扩张并融合。\n易混点：注意与慢性肺淤血、大叶性肺炎等鉴别。"}, {"id": "micro-gross-074", "img": "gross-074.jpg", "answer": "肺气肿", "note": "核心考点：肺气肿的形态学识别。\n解析：肺体积增大、苍白、弹性减退，肺泡扩张并融合。\n易混点：注意与大叶性肺炎、小叶性肺炎等鉴别。"}, {"id": "micro-gross-075", "img": "gross-075.jpg", "answer": "肺气肿", "note": "核心考点：肺气肿的形态学识别。\n解析：肺体积增大、苍白、弹性减退，肺泡扩张并融合。\n易混点：注意与小叶性肺炎、肺癌等鉴别。"}, {"id": "micro-gross-076", "img": "gross-076.jpg", "answer": "小叶性肺炎", "note": "核心考点：小叶性肺炎的形态学识别。\n解析：肺内散在灰黄色实变灶，以细支气管为中心，又称支气管肺炎。\n易混点：注意与肺脓肿、大叶性肺炎等鉴别。"}, {"id": "micro-gross-077", "img": "gross-077.jpg", "answer": "小叶性肺炎", "note": "核心考点：小叶性肺炎的形态学识别。\n解析：肺内散在灰黄色实变灶，以细支气管为中心，又称支气管肺炎。\n易混点：注意与肺癌、肺气肿等鉴别。"}, {"id": "micro-gross-078", "img": "gross-078.jpg", "answer": "小叶性肺炎", "note": "核心考点：小叶性肺炎的形态学识别。\n解析：肺内散在灰黄色实变灶，以细支气管为中心，又称支气管肺炎。\n易混点：注意与肺癌、肺气肿等鉴别。"}, {"id": "micro-gross-079", "img": "gross-079.jpg", "answer": "小叶性肺炎", "note": "核心考点：小叶性肺炎的形态学识别。\n解析：肺内散在灰黄色实变灶，以细支气管为中心，又称支气管肺炎。\n易混点：注意与肺癌、肺脓肿等鉴别。"}, {"id": "micro-gross-080", "img": "gross-080.jpg", "answer": "小叶性肺炎", "note": "核心考点：小叶性肺炎的形态学识别。\n解析：肺内散在灰黄色实变灶，以细支气管为中心，又称支气管肺炎。\n易混点：注意与肺气肿、肺癌等鉴别。"}, {"id": "micro-gross-081", "img": "gross-081.jpg", "answer": "小叶性肺炎", "note": "核心考点：小叶性肺炎的形态学识别。\n解析：肺内散在灰黄色实变灶，以细支气管为中心，又称支气管肺炎。\n易混点：注意与大叶性肺炎、肺脓肿等鉴别。"}, {"id": "micro-gross-082", "img": "gross-082.jpg", "answer": "胃癌", "note": "核心考点：胃癌的形态学识别。\n解析：胃黏膜出现溃疡型或隆起型肿块，边缘不规则，可浸润胃壁。\n易混点：注意与胃淋巴瘤、胃黏液癌等鉴别。"}, {"id": "micro-gross-083", "img": "gross-083.jpg", "answer": "肠息肉状腺瘤", "note": "核心考点：肠息肉状腺瘤的形态学识别。\n解析：肠黏膜息肉状隆起，腺体增生，是常见的癌前病变。\n易混点：注意与胃癌、阑尾炎等鉴别。"}, {"id": "micro-gross-084", "img": "gross-084.jpg", "answer": "肠腺癌", "note": "核心考点：肠腺癌的形态学识别。\n解析：肠壁出现环形或溃疡型肿块，异型腺体浸润肠壁。\n易混点：注意与阑尾炎、胃癌等鉴别。"}, {"id": "micro-gross-085", "img": "gross-085.jpg", "answer": "胃癌", "note": "核心考点：胃癌的形态学识别。\n解析：胃黏膜出现溃疡型或隆起型肿块，边缘不规则，可浸润胃壁。\n易混点：注意与胃黏液癌、胃溃疡等鉴别。"}, {"id": "micro-gross-086", "img": "gross-086.jpg", "answer": "胃癌", "note": "核心考点：胃癌的形态学识别。\n解析：胃黏膜出现溃疡型或隆起型肿块，边缘不规则，可浸润胃壁。\n易混点：注意与胃溃疡、胃黏液癌等鉴别。"}, {"id": "micro-gross-087", "img": "gross-087.jpg", "answer": "胃癌", "note": "核心考点：胃癌的形态学识别。\n解析：胃黏膜出现溃疡型或隆起型肿块，边缘不规则，可浸润胃壁。\n易混点：注意与胃溃疡、胃黏膜肠上皮化生等鉴别。"}, {"id": "micro-gross-088", "img": "gross-088.jpg", "answer": "胃癌", "note": "核心考点：胃癌的形态学识别。\n解析：胃黏膜出现溃疡型或隆起型肿块，边缘不规则，可浸润胃壁。\n易混点：注意与胃黏膜肠上皮化生、胃溃疡等鉴别。"}, {"id": "micro-gross-089", "img": "gross-089.jpg", "answer": "胃溃疡", "note": "核心考点：胃溃疡的形态学识别。\n解析：胃小弯圆形溃疡，底部干净，边缘整齐，周围黏膜皱襞呈放射状。\n易混点：注意与胃黏液癌、胃癌等鉴别。"}, {"id": "micro-gross-090", "img": "gross-090.jpg", "answer": "胃癌", "note": "核心考点：胃癌的形态学识别。\n解析：胃黏膜出现溃疡型或隆起型肿块，边缘不规则，可浸润胃壁。\n易混点：注意与胃溃疡、胃黏膜肠上皮化生等鉴别。"}, {"id": "micro-gross-091", "img": "gross-091.jpg", "answer": "胃癌", "note": "核心考点：胃癌的形态学识别。\n解析：胃黏膜出现溃疡型或隆起型肿块，边缘不规则，可浸润胃壁。\n易混点：注意与胃溃疡、胃淋巴瘤等鉴别。"}, {"id": "micro-gross-092", "img": "gross-092.jpg", "answer": "胃癌", "note": "核心考点：胃癌的形态学识别。\n解析：胃黏膜出现溃疡型或隆起型肿块，边缘不规则，可浸润胃壁。\n易混点：注意与胃黏膜肠上皮化生、胃淋巴瘤等鉴别。"}, {"id": "micro-gross-093", "img": "gross-093.jpg", "answer": "肝硬化", "note": "核心考点：肝硬化的形态学识别。\n解析：肝体积缩小、质硬、表面结节状，镜下假小叶形成。\n易混点：注意与肝囊肿、肝细胞癌等鉴别。"}, {"id": "micro-gross-094", "img": "gross-094.jpg", "answer": "肝硬化", "note": "核心考点：肝硬化的形态学识别。\n解析：肝体积缩小、质硬、表面结节状，镜下假小叶形成。\n易混点：注意与肝囊肿、肝海绵状血管瘤等鉴别。"}, {"id": "micro-gross-095", "img": "gross-095.jpg", "answer": "肝硬化", "note": "核心考点：肝硬化的形态学识别。\n解析：肝体积缩小、质硬、表面结节状，镜下假小叶形成。\n易混点：注意与肝海绵状血管瘤、肝囊肿等鉴别。"}, {"id": "micro-gross-096", "img": "gross-096.jpg", "answer": "肝细胞癌", "note": "核心考点：肝细胞癌的形态学识别。\n解析：肝内灰白或灰黄色结节，可伴出血坏死，常与肝硬化并存。\n易混点：注意与肝硬化、慢性肝淤血等鉴别。"}, {"id": "micro-gross-097", "img": "gross-097.jpg", "answer": "肝细胞癌", "note": "核心考点：肝细胞癌的形态学识别。\n解析：肝内灰白或灰黄色结节，可伴出血坏死，常与肝硬化并存。\n易混点：注意与肝海绵状血管瘤、肝囊肿等鉴别。"}, {"id": "micro-gross-098", "img": "gross-098.jpg", "answer": "急性肾盂肾炎", "note": "核心考点：急性肾盂肾炎的形态学识别。\n解析：肾表面和切面散在黄色脓肿灶，肾盂黏膜充血。\n易混点：注意与肾透明细胞癌、慢性肾盂肾炎等鉴别。"}, {"id": "micro-gross-099", "img": "gross-099.jpg", "answer": "慢性肾盂肾炎", "note": "核心考点：慢性肾盂肾炎的形态学识别。\n解析：肾表面不规则瘢痕，肾盂肾盏变形，肾实质萎缩。\n易混点：注意与膀胱癌、慢性肾小球肾炎等鉴别。"}, {"id": "micro-gross-100", "img": "gross-100.jpg", "answer": "膀胱癌", "note": "核心考点：膀胱癌的形态学识别。\n解析：膀胱黏膜乳头状或菜花状肿瘤，可伴出血坏死。\n易混点：注意与膀胱结石、肾透明细胞癌等鉴别。"}, {"id": "micro-gross-101", "img": "gross-101.jpg", "answer": "肾透明细胞癌", "note": "核心考点：肾透明细胞癌的形态学识别。\n解析：肾内淡黄色或灰黄色肿块，切面可见出血坏死，癌细胞胞质透明。\n易混点：注意与肾压迫性萎缩、急性肾盂肾炎等鉴别。"}, {"id": "micro-gross-102", "img": "gross-102.jpg", "answer": "肾透明细胞癌", "note": "核心考点：肾透明细胞癌的形态学识别。\n解析：肾内淡黄色或灰黄色肿块，切面可见出血坏死，癌细胞胞质透明。\n易混点：注意与膀胱癌、慢性肾小球肾炎等鉴别。"}, {"id": "micro-gross-103", "img": "gross-103.jpg", "answer": "慢性肾小球肾炎", "note": "核心考点：慢性肾小球肾炎的形态学识别。\n解析：双肾对称性缩小，表面细颗粒状，皮质变薄，镜下肾小球纤维化。\n易混点：注意与肾透明细胞癌、慢性肾盂肾炎等鉴别。"}, {"id": "micro-gross-104", "img": "gross-104.jpg", "answer": "慢性肾小球肾炎", "note": "核心考点：慢性肾小球肾炎的形态学识别。\n解析：双肾对称性缩小，表面细颗粒状，皮质变薄，镜下肾小球纤维化。\n易混点：注意与慢性肾盂肾炎、肾透明细胞癌等鉴别。"}, {"id": "micro-gross-105", "img": "gross-105.jpg", "answer": "慢性肾小球肾炎", "note": "核心考点：慢性肾小球肾炎的形态学识别。\n解析：双肾对称性缩小，表面细颗粒状，皮质变薄，镜下肾小球纤维化。\n易混点：注意与肾透明细胞癌、肾压迫性萎缩等鉴别。"}, {"id": "micro-gross-106", "img": "gross-106.jpg", "answer": "干酪样肺炎", "note": "核心考点：干酪样肺炎的形态学识别。\n解析：肺内大片干酪样坏死，灰白细腻，可形成空洞。\n易混点：注意与小叶性肺炎、大叶性肺炎等鉴别。"}, {"id": "micro-gross-107", "img": "gross-107.jpg", "answer": "干酪样肺炎", "note": "核心考点：干酪样肺炎的形态学识别。\n解析：肺内大片干酪样坏死，灰白细腻，可形成空洞。\n易混点：注意与肺脓肿、小叶性肺炎等鉴别。"}, {"id": "micro-gross-108", "img": "gross-108.jpg", "answer": "肺结核", "note": "核心考点：肺结核的形态学识别。\n解析：肺内结核结节或空洞，中央为干酪样坏死，周围有上皮样细胞和朗汉斯巨细胞。\n易混点：注意与小叶性肺炎、肺癌等鉴别。"}, {"id": "micro-gross-109", "img": "gross-109.jpg", "answer": "伤寒", "note": "核心考点：伤寒的形态学识别。\n解析：回肠末段淋巴小结肿胀、坏死并形成溃疡，溃疡长轴与肠长轴平行。\n易混点：注意与肠息肉状腺瘤、阑尾炎等鉴别。"}, {"id": "micro-gross-110", "img": "gross-110.jpg", "answer": "伤寒", "note": "核心考点：伤寒的形态学识别。\n解析：回肠末段淋巴小结肿胀、坏死并形成溃疡，溃疡长轴与肠长轴平行。\n易混点：注意与肠息肉状腺瘤、肠结核等鉴别。"}, {"id": "micro-gross-111", "img": "gross-111.jpg", "answer": "伤寒", "note": "核心考点：伤寒的形态学识别。\n解析：回肠末段淋巴小结肿胀、坏死并形成溃疡，溃疡长轴与肠长轴平行。\n易混点：注意与肠息肉状腺瘤、阑尾炎等鉴别。"}, {"id": "micro-gross-112", "img": "gross-112.jpg", "answer": "伤寒", "note": "核心考点：伤寒的形态学识别。\n解析：回肠末段淋巴小结肿胀、坏死并形成溃疡，溃疡长轴与肠长轴平行。\n易混点：注意与阑尾炎、肠腺癌等鉴别。"}, {"id": "micro-gross-113", "img": "gross-113.jpg", "answer": "葡萄胎", "note": "核心考点：葡萄胎的形态学识别。\n解析：宫腔内充满水泡状绒毛，呈串珠样，无胎儿结构。\n易混点：注意与子宫平滑肌瘤、卵巢畸胎瘤等鉴别。"}, {"id": "micro-gross-114", "img": "gross-114.jpg", "answer": "葡萄胎", "note": "核心考点：葡萄胎的形态学识别。\n解析：宫腔内充满水泡状绒毛，呈串珠样，无胎儿结构。\n易混点：注意与绒毛膜癌、子宫平滑肌瘤等鉴别。"}, {"id": "micro-gross-115", "img": "gross-115.jpg", "answer": "子宫颈癌", "note": "核心考点：子宫颈癌的形态学识别。\n解析：宫颈出现菜花状或溃疡状肿块，常为鳞状细胞癌。\n易混点：注意与绒毛膜癌、子宫内膜癌等鉴别。"}, {"id": "micro-gross-116", "img": "gross-116.jpg", "answer": "绒毛膜癌", "note": "核心考点：绒毛膜癌的形态学识别。\n解析：子宫内出血坏死性肿块，镜下滋养细胞增生，无绒毛结构。\n易混点：注意与卵巢畸胎瘤、子宫颈癌等鉴别。"}, {"id": "micro-gross-117", "img": "gross-117.jpg", "answer": "绒毛膜癌", "note": "核心考点：绒毛膜癌的形态学识别。\n解析：子宫内出血坏死性肿块，镜下滋养细胞增生，无绒毛结构。\n易混点：注意与葡萄胎、子宫颈癌等鉴别。"}, {"id": "micro-gross-118", "img": "gross-118.jpg", "answer": "葡萄胎", "note": "核心考点：葡萄胎的形态学识别。\n解析：宫腔内充满水泡状绒毛，呈串珠样，无胎儿结构。\n易混点：注意与子宫平滑肌瘤、卵巢畸胎瘤等鉴别。"}];
+const KEY="biaobenTiku.v1";
+let marks={};
+try{marks=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+let mode="all",order=ITEMS.map((_,i)=>i),pos=0,revealed=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(marks));}catch(e){}}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function setMode(m){
+  mode=m;pos=0;revealed=false;
+  if(m==="all")order=ITEMS.map((_,i)=>i);
+  else if(m==="shuffle")order=shuffle(ITEMS.map((_,i)=>i));
+  else order=ITEMS.map((_,i)=>i).filter(i=>marks[ITEMS[i].id]!==1);
+  render();
+}
+function stats(){
+  const ok=ITEMS.filter(it=>marks[it.id]===1).length;
+  const no=ITEMS.filter(it=>marks[it.id]===0).length;
+  document.getElementById("fill").style.width=(ok/ITEMS.length*100)+"%";
+  document.getElementById("stat").textContent="已掌握 "+ok+" / "+ITEMS.length+" · 未掌握 "+no+" · 未做 "+(ITEMS.length-ok-no);
+  [["mAll","all"],["mShuffle","shuffle"],["mWrong","wrong"]].forEach(([id,m])=>{
+    document.getElementById(id).className=mode===m?"on":"";
+  });
+}
+function renderList(){
+  const el=document.getElementById("list");
+  const ok=ITEMS.map((it,i)=>[it,i]).filter(([it])=>marks[it.id]===1);
+  const no=ITEMS.map((it,i)=>[it,i]).filter(([it])=>marks[it.id]===0);
+  let h="";
+  if(no.length)h+="<h2>未掌握（"+no.length+"）点任意一个跳过去重看</h2><div class='chips'>"+no.map(([it,i])=>"<button class='chip no' data-i='"+i+"'>"+it.answer+"</button>").join("")+"</div>";
+  if(ok.length)h+="<h2>已掌握（"+ok.length+"）</h2><div class='chips'>"+ok.map(([it,i])=>"<button class='chip ok' data-i='"+i+"'>"+it.answer+"</button>").join("")+"</div>";
+  el.innerHTML=h;
+  el.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{
+    const i=+c.dataset.i;
+    if(mode==="wrong"&&marks[ITEMS[i].id]===1)setMode("all");
+    const p=order.indexOf(i);if(p>=0)pos=p;revealed=false;render();window.scrollTo({top:0,behavior:"smooth"});
+  });
+}
+function render(){
+  stats();renderList();
+  const main=document.getElementById("main");
+  if(!order.length){main.innerHTML="<div class='card done'>🎉 这一组已经全部掌握了<br>可以切回「全部顺序」或「打乱顺序」再过一遍</div>";return;}
+  if(pos>=order.length)pos=order.length-1;
+  const it=ITEMS[order[pos]];
+  const mark=marks[it.id];
+  main.innerHTML=
+   "<div class='card'>"
+  +"<div class='meta'><span>第 "+(pos+1)+" / "+order.length+" 张</span><span>"+(mark===1?"✓ 已掌握":mark===0?"✗ 未掌握":"未做")+"</span></div>"
+  +"<div class='imgbox' id='imgbox'><div class='loading'>图片加载中…</div></div>"
+  +"<div class='answer"+(revealed?" revealed":"")+"' id='answer'>"
+  +(revealed?"<div class='name'>"+it.answer+"</div>"+(it.note?"<div class='note'>"+it.note+"</div>":"")
+             :"<div class='hint'>先回忆诊断，想好了点这里显示答案</div>")
+  +"</div>"
+  +"<div class='judge'><button class='ok' id='bOk'"+(revealed?"":" disabled")+">✓ 答对了</button>"
+  +"<button class='no' id='bNo'"+(revealed?"":" disabled")+">✗ 答错了</button></div>"
+  +"<div class='nav'><button id='prev'>← 上一张</button><button id='next'>下一张 →</button></div>"
+  +"</div>";
+  const box=document.getElementById("imgbox");
+  const img=new Image();
+  img.alt="大体标本图片";
+  img.onload=()=>{box.innerHTML="";box.appendChild(img);};
+  img.onerror=()=>{box.innerHTML="<div class='loading'>图片加载失败，点下一张试试</div>";};
+  img.src="./biaoben-images/"+it.img;
+  if(pos+1<order.length){const pre=new Image();pre.src="./biaoben-images/"+ITEMS[order[pos+1]].img;}
+  const reveal=()=>{if(!revealed){revealed=true;render();}};
+  box.onclick=reveal;
+  document.getElementById("answer").onclick=reveal;
+  document.getElementById("bOk").onclick=()=>judge(1);
+  document.getElementById("bNo").onclick=()=>judge(0);
+  document.getElementById("prev").onclick=()=>{if(pos>0){pos--;revealed=false;render();}};
+  document.getElementById("next").onclick=()=>{if(pos<order.length-1){pos++;revealed=false;render();}};
+}
+function judge(v){
+  const it=ITEMS[order[pos]];
+  marks[it.id]=v;save();
+  if(mode==="wrong"&&v===1){order.splice(pos,1);revealed=false;render();return;}
+  if(pos<order.length-1)pos++;
+  revealed=false;render();
+}
+document.getElementById("mAll").onclick=()=>setMode("all");
+document.getElementById("mShuffle").onclick=()=>setMode("shuffle");
+document.getElementById("mWrong").onclick=()=>setMode("wrong");
+document.getElementById("reset").onclick=()=>{if(confirm("确定要清空全部掌握标记吗？")){marks={};save();setMode(mode);}};
+render();
+</script>
+</body>
+</html>
