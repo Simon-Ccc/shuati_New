@@ -119,7 +119,7 @@ function stats(){
 }
 function chipLabel(it){
   const ex=it.exp.replace("新版","");
-  return ex+"·"+it.no+（it.optImgs?" "+it.answerKey:" "+it.answer）;
+  return ex+"·"+it.no+(it.optImgs?" "+it.answerKey:" "+it.answer);
 }
 function renderList(){
   const base=baseIdx();
