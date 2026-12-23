@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>病理切片复习清单</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px 14px 44px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#f6f7f9;color:#1c1e21}
+.wrap{max-width:620px;margin:0 auto}
+.back{display:inline-block;margin-bottom:10px;color:#2563eb;text-decoration:none;font-size:14px}
+h1{font-size:21px;margin:0 0 4px}
+.sub{color:#6b7280;font-size:13px;margin-bottom:12px}
+.bar{height:9px;border-radius:99px;background:#e5e7eb;overflow:hidden;margin-bottom:7px}
+.fill{height:100%;width:0;background:#1d9e6c;border-radius:99px;transition:width .25s}
+.stat{font-size:13px;color:#6b7280;margin-bottom:12px}
+.tools{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tools button{border:1px solid #d1d5db;background:#fff;color:#1c1e21;border-radius:99px;padding:7px 14px;font-size:13px;cursor:pointer}
+.tools button.on{background:#2563eb;color:#fff;border-color:#2563eb}
+h2{font-size:15px;margin:18px 0 8px;color:#374151}
+.row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:11px 12px;margin-bottom:8px}
+.row .name{flex:1;font-size:15.5px}
+.row.ok{border-color:#1d9e6c;background:#f0fdf6}
+.row.no{border-color:#d64545;background:#fdf2f2}
+.row button{width:42px;height:38px;border-radius:10px;border:1px solid #d1d5db;background:#fff;font-size:17px;cursor:pointer}
+.row button.okb{color:#1d9e6c}
+.row button.nob{color:#d64545}
+.row.ok button.okb{background:#1d9e6c;color:#fff;border-color:#1d9e6c}
+.row.no button.nob{background:#d64545;color:#fff;border-color:#d64545}
+@media (prefers-color-scheme:dark){
+body{background:#111318;color:#e8eaed}.sub,.stat{color:#9aa0a6}.bar{background:#2a2e37}
+.tools button,.row,.row button{background:#1b1f27;color:#e8eaed;border-color:#343a47}
+.row.ok{background:#12261c}.row.no{background:#2a1518}h2{color:#c6ccd6}.back{color:#7aa5ff}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./index.html">← 回刷题首页</a> · <a class="back" href="./biaoben-tiku.html">看图识病</a> · <a class="back" href="./biaoben.html">大体标本清单</a>
+<h1>病理切片复习清单</h1>
+<div class="sub">共 34 张切片，按系统分组。会认的打勾、不会的打叉，再点一次取消，进度存在手机浏览器里。</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="stat" id="stat"></div>
+<div class="tools">
+<button id="fAll" type="button">全部</button>
+<button id="fNo" type="button">只看没背会</button>
+<button id="fNone" type="button">只看未标记</button>
+<button id="reset" type="button">重置</button>
+</div>
+<div id="list"></div>
+</div>
+<script>
+const GROUPS=[["适应损伤修复", ["慢性胃炎伴肠上皮化生", "肝细胞脂肪变性", "肉芽组织", "瘢痕组织"]], ["局部血液循环障碍", ["混合血栓", "红色血栓"]], ["炎症", ["急性蜂窝织炎性阑尾炎", "鼻息肉", "慢性胆囊炎"]], ["肿瘤", ["肠腺癌", "肠腺瘤", "鳞状上皮乳头状瘤", "鳞状细胞癌", "纤维瘤", "纤维肉瘤", "海绵状血管瘤", "皮肤毛细血管瘤", "淋巴结转移性腺癌", "淋巴结转移性鳞癌"]], ["心血管系统", ["动脉粥样硬化", "风湿性心肌炎"]], ["呼吸系统", ["小细胞癌"]], ["消化系统", ["胃溃疡", "肝硬化", "肝细胞癌", "食管鳞癌", "印戒细胞癌", "结肠腺癌"]], ["泌尿系统", ["慢性肾小球肾炎", "肾透明细胞癌"]], ["女性生殖", ["葡萄胎", "卵巢浆液性囊腺瘤", "卵巢粘液性囊腺瘤"]], ["传染病", ["结核病"]]];
+const KEY="qiepianChecklist.v1";
+let marks={};
+try{marks=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){}
+let filter="all";
+const TOTAL=GROUPS.reduce((s,g)=>s+g[1].length,0);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(marks));}catch(e){}}
+function render(){
+  const ok=Object.values(marks).filter(v=>v===1).length;
+  const no=Object.values(marks).filter(v=>v===0).length;
+  document.getElementById("fill").style.width=(ok/TOTAL*100)+"%";
+  document.getElementById("stat").textContent="已背会 "+ok+" / "+TOTAL+" · 没背会 "+no+" · 未标记 "+(TOTAL-ok-no);
+  [["fAll","all"],["fNo","no"],["fNone","none"]].forEach(([id,f])=>{
+    document.getElementById(id).className=filter===f?"on":"";
+  });
+  let h="";
+  GROUPS.forEach(([g,items])=>{
+    const rows=items.filter(name=>{
+      if(filter==="no")return marks[name]===0;
+      if(filter==="none")return !(name in marks);
+      return true;
+    });
+    if(!rows.length)return;
+    h+="<h2>"+g+"（"+items.length+"）</h2>";
+    rows.forEach(name=>{
+      const m=marks[name];
+      h+="<div class='row"+(m===1?" ok":m===0?" no":"")+"'><div class='name'>"+name+"</div>"
+        +"<button class='okb' data-name='"+name+"' data-v='1'>✓</button>"
+        +"<button class='nob' data-name='"+name+"' data-v='0'>✗</button></div>";
+    });
+  });
+  document.getElementById("list").innerHTML=h||"<div class='sub'>这一类暂时没有条目</div>";
+  document.querySelectorAll(".row button").forEach(b=>b.onclick=()=>{
+    const name=b.dataset.name,v=+b.dataset.v;
+    if(marks[name]===v)delete marks[name];else marks[name]=v;
+    save();render();
+  });
+}
+document.getElementById("fAll").onclick=()=>{filter="all";render();};
+document.getElementById("fNo").onclick=()=>{filter="no";render();};
+document.getElementById("fNone").onclick=()=>{filter="none";render();};
+document.getElementById("reset").onclick=()=>{if(confirm("确定要清空全部标记吗？")){marks={};save();render();}};
+render();
+</script>
+</body>
+</html>
